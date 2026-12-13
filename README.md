@@ -1,9 +1,33 @@
 # DualCall
 
-A macOS speakerphone assistant for Korean and Dutch calls. You choose the SIM, dial on your phone, and approve each sentence before playback. DualCall does not dial or switch lines.
+Use a local Ollama model to make a Korean or Dutch inquiry on macOS. Manual mode uses a speakerphone. **Experimental auto mode** requests one cellular call through your iPhone, then runs the conversation without per-turn approval. No Twilio or Telnyx account. Carrier charges still apply.
 
-## Quick start
+## 자동 전화 (실험 기능)
 
+1. Mac에 Node.js 22 이상, Ollama와 로컬 모델, Homebrew, Xcode 명령줄 도구가 필요합니다. iPhone에서 **설정 → 앱 → 전화 → 다른 기기에서의 통화**에 Mac을 허용하세요. 같은 Apple 계정과 Wi-Fi를 사용하고 Mac의 FaceTime에서 iPhone 통화를 켜세요. `tel:` 링크의 기본 앱은 Apple 전화 또는 FaceTime이어야 합니다.
+2. Orca 워크트리 터미널에서 `./Setup.command --auto`를 실행하세요. Swift 제어기를 빌드하고 BlackHole 두 장치, SoX, whisper.cpp, Whisper 모델과 eSpeak NG를 설치합니다. 관리자 승인을 요청할 수 있습니다. 설치 후 Mac을 재시동하세요.
+3. **시스템 설정 → 개인정보 보호 및 보안**에서 실행한 터미널 앱(Orca 또는 Terminal)에 손쉬운 사용과 마이크를 허용하세요. FaceTime의 오디오 메뉴에서 **마이크는 BlackHole 2ch**, **출력은 BlackHole 16ch**로 지정하세요. Mac 전체의 기본 장치를 변경하지 마세요. 다른 통화와 오디오 앱은 닫으세요.
+4. `./KR.command --check`로 장치와 권한을, `./KR.command --test`로 로컬 모델을 검사하세요. 둘 다 발신하지 않습니다. `--check`는 가상 장치에서 0.25초를 읽고 무음을 출력합니다. 전화 앱 내부의 장치 선택은 검사하지 못합니다.
+5. **iPhone 기본 음성 회선과 요금을 직접 확인**하세요. `./KR.command --auto` 또는 `./NL.command --auto`를 실행하세요. 수신 번호와 목적을 입력하세요. 화면에 나온 번호와 첫 질문을 확인한 후 `CALL +국가번호…`를 그대로 입력하면 한 번 발신합니다. KR/NL은 언어와 수신 번호 형식만 선택하며 발신 SIM은 바꾸지 않습니다.
+6. AI가 자신을 소개하고 음성 인식 동의를 요청합니다. 첫 답변도 로컬에서 인식합니다. 명확한 동의가 있어야 문의를 시작합니다. 통화 창을 계속 보세요. **Ctrl+C**로 중단하고 실제로 끊겼는지 확인하세요. 통화 후 FaceTime 마이크와 출력을 원래대로 돌리세요.
+
+모의 통화로 시험했습니다. 실제 발신·종료와 양방향 오디오는 확인하지 않았습니다. 처음에는 동의한 지인과 시험하세요. 통화 창에 이름만 표시되거나 버튼, 번호, 타이머가 보이지 않으면 자동화가 멈출 수 있습니다. 발신 확인 창이나 통화가 남으면 직접 닫으세요. ARS, 내선, 예약 확정, 결제, 본인 인증에는 사용하지 마세요. AI 답변이 틀릴 수 있고 통화 내용이 터미널에 표시됩니다.
+
+## Automatic mode (experimental)
+
+Enable iPhone calls on your Mac. Use Apple Phone or FaceTime for `tel:` links. Run `./Setup.command --auto` with Homebrew and the Xcode command line tools installed. Restart the Mac. Allow Accessibility and Microphone access for the terminal host. In FaceTime, select **BlackHole 2ch for the microphone** and **BlackHole 16ch for output**. Keep the system defaults unchanged. Restore the FaceTime devices after use.
+
+```sh
+./NL.command --check  # Device probe only. No call.
+./NL.command --test   # Local model and voice test. No call.
+./NL.command --auto   # Use KR instead of NL for Korea.
+```
+
+Check the iPhone voice line first. Enter a destination and a goal. Type the exact `CALL +…` prompt to authorize one dial request and automated speech. The program does not select or verify the SIM. Keep the call window visible. It must expose the number, end button and timer. macOS may still ask for confirmation. A contact name alone is not enough. The assistant discloses AI use, transcribes the consent response locally and waits for a clear yes before asking questions. Use only where permitted. Do not share sensitive information.
+
+Stay present. Press Ctrl+C to stop. Audio processing may delay cancellation. The program attempts to end the matching call. Verify that the call ended and dismiss any pending prompt. The loop checks a five-minute deadline and allows up to ten question turns. These are not carrier time limits. No automatic retries. Live calls, audio routing and hang-up remain unverified. Run `node --test auto.test.mjs` for simulated calls or `./.dualcall-phone test` for number matching.
+
+## Manual mode
 Start [Ollama](https://ollama.com/) with a local model. Install Node.js 22 or later. Run these commands in the repository folder:
 
 ```sh
@@ -18,7 +42,7 @@ The prompts are in Korean. Enter a goal, confirm the line with `KR` or `NL`, the
 
 Setup downloads eSpeak NG. Optional microphone input requires Homebrew, SoX, whisper.cpp and a 488 MB model. The app sends text to Ollama on localhost. Use a local model, not a cloud model. The terminal displays dialogue. Avoid sensitive data. Your carrier may charge for calls or roaming.
 
-## DualCall | Mac용 스피커폰 통화 보조 도구
+## 수동 모드
 
 발신, SIM 선택, 통화 종료는 직접 합니다. 이 도구는 통신사에 연결하지 않으며 SIM을 감지하거나 바꿀 수 없습니다. Twilio, Telnyx 및 AI API 키가 필요 없습니다. 통신사 요금은 별도입니다.
 

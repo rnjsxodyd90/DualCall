@@ -6,3 +6,5 @@
 *.aiff
 .env*
 *.log
+
+/.dualcall-phone
