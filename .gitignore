@@ -8,3 +8,8 @@
 *.log
 
 /.dualcall-phone
+
+/.voices/
+/.whisper-worker
+
+!.env.example
