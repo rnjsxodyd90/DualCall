@@ -28,6 +28,7 @@ test('Ollama defaults, intro, manual prompt and recent history', async()=>{
   assert.equal(redirect,'error');
   assert.equal(body.think,false);
   assert.equal(body.messages.length,2);
+  assert.match(body.messages[1].content,/without a greeting/);
   assert.match(body.messages[0].content,/When done, thank them/);
   await llm.reply({...input,history:Array(10).fill(history).flat()});
   assert.equal(llm.calls[1].body.messages.length,16);

@@ -13,6 +13,8 @@ if [[ ${1:-} == --auto ]]; then
   ./.dualcall-phone test
   brew install --cask blackhole-2ch blackhole-16ch
   answer=y
+elif [[ ${1:-} == --twilio ]]; then
+  answer=y
 else
   read 'answer?마이크 입력도 설치할까요? Homebrew로 sox, whisper.cpp 및 Whisper 모델(약 488MB) 설치: y / 생략: Enter > ' || exit 0
 fi
