@@ -1,0 +1,46 @@
+name: Pado iPhone screenshots
+on:
+  push:
+    branches: [pado-ios-capture]
+permissions:
+  contents: read
+jobs:
+  capture:
+    runs-on: macos-26
+    timeout-minutes: 14
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Build Pado and capture native screens
+        shell: bash
+        run: |
+          set -euo pipefail
+          xcodebuild -version
+          xcrun simctl list devices available
+          mkdir -p shots
+          xcodebuild -quiet -project ios/Pado.xcodeproj -target Pado -configuration Release -sdk iphonesimulator SYMROOT="$RUNNER_TEMP/Products" OBJROOT="$RUNNER_TEMP/Objects" CODE_SIGNING_ALLOWED=NO build
+          app="$RUNNER_TEMP/Products/Release-iphonesimulator/Pado.app"
+          test -d "$app"
+          codesign -s - --force "$app"
+          for tier in medium large; do
+            if [[ "$tier" == medium ]]; then models='iPhone 17 Pro|iPhone 16 Pro|iPhone 15 Pro|iPhone 16|iPhone 17'; else models='iPhone 17 Pro Max|iPhone 16 Pro Max|iPhone 15 Pro Max'; fi
+            id=$(xcrun simctl list devices available -j | jq -r --arg models "$models" '[.devices|to_entries|.[]|select(.key|contains("iOS-"))|.value[]|select(.name|test("^("+$models+")$"))]|last|.udid // empty')
+            if [[ -z "$id" ]]; then continue; fi
+            xcrun simctl bootstatus "$id" -b
+            xcrun simctl install "$id" "$app"
+            xcrun simctl status_bar "$id" override --time 09:41 --batteryState charged --batteryLevel 100 --wifiBars 3 --cellularBars 4 || true
+            xcrun simctl launch "$id" nl.dualcall.ios -AppleLanguages '(ko)' -AppleLocale ko_KR
+            sleep 5
+            xcrun simctl io "$id" screenshot --type=png "shots/pado-$tier.png"
+            sips -g pixelWidth -g pixelHeight "shots/pado-$tier.png"
+            xcrun simctl shutdown "$id"
+          done
+          test -f shots/pado-medium.png
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Pado-screens
+          path: shots/*.png
+          retention-days: 1
+          if-no-files-found: error
