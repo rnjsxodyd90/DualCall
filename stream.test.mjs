@@ -58,3 +58,13 @@ test('real Silero interrupts simulated playback on synthetic Dutch audio',{
     }});
   assert.equal(output,'stopped');assert(interrupted);assert(closed);
 });
+
+test('standalone thanks ends a call, but a follow-up question does not',async()=>{
+  for(const [text,done] of [['네, 감사합니다.',true],['Bedankt voor de informatie.',true],['Dank u wel, dat is duidelijk.',true],['감사합니다. 언제 닫으세요?',false],['Bedankt. En zaterdag?',false]]) {
+    const lines=[];
+    const t=session({reply:async()=>text,speak:async line=>lines.push(line)});
+    await t.handle('ja');await t.handle('Om negen uur.');
+    t.stop('waiting');assert.equal(await t.done,done?'done':'waiting');
+    assert.equal(lines.at(-1),done?policy('NL').closing:text);
+  }
+});

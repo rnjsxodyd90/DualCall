@@ -120,7 +120,8 @@ export function turns({signal,transcribe,reply,speak,first,consent,closing,onHis
         if(++round>=10) return stop('turn-limit');
         next=await reply(history,turn);turn.throwIfAborted();
       }
-      const last=next==='DONE';
+      // Local models sometimes produce just a farewell instead of the DONE marker.
+      const last=next==='DONE' || /^(?:(?:네[, ]*|예[, ]*)?(?:감사합니다|고맙습니다)|(?:bedankt|dank u wel|dankuwel)(?: voor (?:de informatie|uw hulp)|, dat is duidelijk)?)[.! ]*$/i.test(next);
       const line=last?closing:next;
       clearTimeout(timer);
       await speak(line,turn);turn.throwIfAborted();
