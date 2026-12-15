@@ -163,7 +163,7 @@ export async function conversation(opts) {
 }
 
 export function policy(mode) {
-  const yes=mode==='KR'? /^(네|예|네 맞습니다|괜찮습니다|네,? 괜찮습니다|네,? 말씀하세요)$/ : /^(ja|ja hoor|ja,? dat is goed|prima|akkoord)$/;
+  const yes=mode==='KR'? /^(네|예|네 맞습니다|괜찮습니다|네,? 괜찮습니다|네,? 말씀하세요)$/ : /^(ja|ja hoor|ja,? (?:hoor,? )?(?:dat is |is )?(?:goed|prima)|(?:dat is |is )?goed|prima|akkoord|oké|oke|ok|ja,? zeker|zeker|ja,? oké)$/;
   return {
     accept:text=>yes.test(text.toLowerCase().trim().replace(/[.!?,。]+$/u,'')),
     stopWords:/그만|거절|끊어|싫어|안 됩니다|전화하지|주민등록|비밀번호|인증번호|\b(stop|geen interesse|niet bellen|wachtwoord|bsn|pincode)\b/i,

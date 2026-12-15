@@ -27,7 +27,7 @@ const llm=createLLM(diagnostic?{}:env);
 const confirmText=kr?' 음성 인식으로 대화해도 될까요? 동의하시면 네라고 말씀해 주세요.':' Mag ik spraakherkenning gebruiken? Zeg ja als u akkoord gaat.';
 const cloudNotice=kr?' 답변을 위해 대화 텍스트를 외부 AI 업체에 보냅니다.':' Ik stuur de tekst van dit gesprek naar een externe AI-dienst voor antwoorden.';
 const twilioConsent=kr?'안녕하세요. AI 음성 비서입니다. 트윌리오를 거쳐 맥에서 음성을 인식해도 될까요? 동의하시면 네라고 답해 주세요.'
-  :'Goedendag, u spreekt met een digitale assistent met een kunstmatige stem. Ik bel via Twilio. Mag ik spraakherkenning gebruiken op mijn computer? Zeg ja als u akkoord gaat.';
+  :'Goedendag. U spreekt met een AI-assistent, een computerstem. Ik heb een korte vraag. Vindt u het goed dat een computer via internet uw antwoord verwerkt? Zegt u dan even ja.';
 const consent=twilio||loopback?twilioConsent:intro+(llm.remote?cloudNotice:'')+confirmText;
 const io=createInterface({input:process.stdin,output:process.stdout});
 const ask=async q=>(await io.question(q,{signal:ctrl.signal})).trim();
