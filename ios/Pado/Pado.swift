@@ -1,21 +1,30 @@
-#if DEBUG
+#if DEBUG && targetEnvironment(simulator)
 import StoreKit
 #endif
 import SwiftUI
 import UniformTypeIdentifiers
 
 @main struct PadoApp: App {
-    #if DEBUG
+    @StateObject private var phone = Phone()
+    @StateObject private var store = Store()
+    @Environment(\.scenePhase) private var phase
+    private var billingUser: UUID? { phone.account?.billingEnabled == true ? phone.account?.userId : nil }
+    #if DEBUG && targetEnvironment(simulator)
     @StateObject private var billing = Billing()
     #endif
     var body: some Scene {
         WindowGroup {
-            Home().tint(.primary)
-                #if DEBUG
+            Home().tint(.primary).environment(\.locale, phone.language.locale)
+                .environmentObject(phone).environmentObject(store)
+                .task(id: phase) { if phase == .active { await phone.resume() } }
+                .task(id: phone.account?.userId) { await phone.monitor() }
+                .task(id: billingUser) { if let billingUser { await store.updates(phone, user: billingUser) } }
+                .task(id: billingUser) { if let billingUser { await store.unfinished(phone, user: billingUser) } }
+                #if DEBUG && targetEnvironment(simulator)
                 .environmentObject(billing)
-                .task { await billing.load() }
+                .task { if phone.origin == nil { await billing.load() } }
                 .task {
-                    guard billing.allowed else { return }
+                    guard phone.origin == nil, billing.allowed else { return }
                     for await result in Transaction.updates { await billing.accept(result) }
                 }
                 #endif
@@ -23,40 +32,63 @@ import UniformTypeIdentifiers
     }
 }
 
+private struct LanguagePicker: View {
+    let title: String
+    @Binding var selection: PadoLanguage
+
+    var body: some View {
+        Picker(title, selection: $selection) {
+            ForEach(PadoLanguage.allCases, id: \.self) { language in
+                Text(verbatim: language.name).tag(language)
+            }
+        }.pickerStyle(.menu)
+    }
+}
+
 struct Home: View {
-    #if DEBUG
+    @EnvironmentObject private var phone: Phone
+    #if DEBUG && targetEnvironment(simulator)
     @EnvironmentObject var billing: Billing
     #endif
     var body: some View {
+        let ui = phone.language
         NavigationStack {
             List {
-                #if DEBUG
                 Section {
-                    NavigationLink { PlansView() } label: {
-                        VStack(alignment: .leading, spacing: 10) {
-                            Text("테스트 제공량 · \(billing.current?.title ?? "첫 이용")").font(.subheadline).foregroundStyle(.secondary)
-                            Text("\(billing.included + billing.extra)분").font(.largeTitle.monospacedDigit())
-                            HStack(spacing: 3) {
-                                ForEach(0..<billing.included, id: \.self) { _ in
-                                    Capsule().fill(Color(red: 0.11, green: 0.37, blue: 0.75)).frame(height: 7)
-                                }
-                            }.accessibilityHidden(true)
-                            Text("기본 \(billing.included)분  ·  추가 \(billing.extra)분  ·  요금 보기").font(.footnote)
-                        }.padding(.vertical, 8)
+                    LanguagePicker(title: ui.text("language.app"), selection: Binding(
+                        get: { phone.language }, set: phone.changeLanguage
+                    )).disabled(phone.busy)
+                }
+                if phone.origin != nil { PhoneSection() }
+                #if DEBUG && targetEnvironment(simulator)
+                if phone.origin == nil {
+                    Section {
+                        NavigationLink { PlansView() } label: {
+                            VStack(alignment: .leading, spacing: 10) {
+                                Text(ui.text("test.allowance", ui.text(billing.current?.title ?? "plan.first"))).font(.subheadline).foregroundStyle(.secondary)
+                                Text(ui.text("minutes", billing.included + billing.extra)).font(.largeTitle.monospacedDigit())
+                                HStack(spacing: 3) {
+                                    ForEach(0..<billing.included, id: \.self) { _ in
+                                        Capsule().fill(Color(red: 0.11, green: 0.37, blue: 0.75)).frame(height: 7)
+                                    }
+                                }.accessibilityHidden(true)
+                                Text(ui.text("test.breakdown", billing.included, billing.extra)).font(.footnote)
+                            }.padding(.vertical, 8)
+                        }
                     }
                 }
                 #endif
-                Section("무엇을 맡길까요?") {
-                    NavigationLink { RequestForm(booking: true) } label: { row("fork.knife", "식당 예약", "예약 날짜와 인원을 입력해 요청서 만들기") }
-                    NavigationLink { Shopping() } label: { row("magnifyingglass", "상품 찾기", "bol.com과 Apple Store에서 검색하기") }
-                    NavigationLink { RequestForm(booking: false) } label: { row("arrow.uturn.backward", "환불 요청", "주문 번호와 환불 사유로 요청서 만들기") }
+                Section(ui.text("home.actions")) {
+                    NavigationLink { RequestForm(booking: true) } label: { row("fork.knife", ui.text("book"), ui.text("book.detail")) }
+                    NavigationLink { Shopping() } label: { row("magnifyingglass", ui.text("shop"), ui.text("shop.detail")) }
+                    NavigationLink { RequestForm(booking: false) } label: { row("arrow.uturn.backward", ui.text("refund"), ui.text("refund.detail")) }
                 }
-                Section("현재 사용 방식") {
-                    Text("iPhone에서는 전화를 걸지 않아요. AI 통화에는 Pado를 별도로 설정한 Mac이 필요해요. Mac으로 요청서를 옮긴 뒤 발신을 승인하세요.").font(.subheadline)
-                    NavigationLink("개인정보 처리 방식") { PrivacyView() }
+                Section(ui.text("home.usage")) {
+                    Text(phone.origin == nil ? ui.text("home.offline") : ui.text("home.online")).font(.subheadline)
+                    NavigationLink(ui.text("privacy")) { PrivacyView() }
                 }
             }.navigationBarTitleDisplayMode(.inline)
-                .toolbar { ToolbarItem(placement: .principal) { Label("파도 Pado", systemImage: "water.waves").labelStyle(.titleAndIcon).font(.headline) } }
+                .toolbar { ToolbarItem(placement: .principal) { Label(ui.text("brand"), systemImage: "water.waves").labelStyle(.titleAndIcon).font(.headline) } }
         }
     }
     func row(_ symbol: String, _ title: String, _ detail: String) -> some View {
@@ -69,18 +101,23 @@ struct Home: View {
 
 @MainActor final class RequestFormDraft: ObservableObject {
     @Published var mode = "NL"
+    @Published var language: PadoLanguage = .en
     @Published var number = ""
     @Published var party = 2
     @Published var name = ""
     @Published var date = Date().addingTimeInterval(86400)
     @Published var order = ""
     @Published var reason = "damaged"
+    var requestID = UUID()
+    var lastRequest: [String: String]?
+    @Published var createdID: String?
     @Published var export: RequestDocument?
     @Published var saving = false
     @Published var status = ""
 }
 
 struct RequestForm: View {
+    @EnvironmentObject private var phone: Phone
     let booking: Bool
     @StateObject private var draft = RequestFormDraft()
     var zone: TimeZone { TimeZone(identifier: draft.mode == "NL" ? "Europe/Amsterdam" : "Asia/Seoul")! }
@@ -91,48 +128,75 @@ struct RequestForm: View {
         if booking { return draft.date > Date() && draft.name.range(of: #"^\p{L}[\p{L} '-]{0,39}$"#, options: .regularExpression) != nil }
         return draft.order.range(of: #"^[a-zA-Z0-9][a-zA-Z0-9-]{2,31}$"#, options: .regularExpression) != nil
     }
-    func document() throws -> RequestDocument {
+    func fields(forMac: Bool = false) -> [String: String] {
         let f = DateFormatter(); f.locale = Locale(identifier: "en_US_POSIX"); f.timeZone = zone; f.dateFormat = "yyyy-MM-dd"
         let day = f.string(from: draft.date); f.dateFormat = "HH:mm"
         var fields = ["version":"1", "mode":draft.mode, "number":clean, "kind":booking ? "book":"refund"]
         fields.merge(booking ? ["date":day,"time":f.string(from: draft.date),"party":String(draft.party),"name":draft.name] : ["order":draft.order,"reason":draft.reason]) { a, _ in a }
-        return RequestDocument(data: try JSONEncoder().encode(fields))
+        // The legacy Mac importer chooses speech from the country and rejects extra fields.
+        if !forMac { fields["language"] = draft.language.rawValue }
+        return fields
     }
     var body: some View {
+        let ui = phone.language
         Form {
-            Section("전화할 곳") {
-                Picker("국가", selection: $draft.mode) { Text("네덜란드").tag("NL"); Text("한국").tag("KR") }.pickerStyle(.segmented)
-                TextField("일반 전화번호 또는 휴대전화", text: $draft.number).keyboardType(.phonePad)
+            Section(ui.text("destination")) {
+                Picker(ui.text("country"), selection: $draft.mode) { Text(ui.text("country.nl")).tag("NL"); Text(ui.text("country.kr")).tag("KR") }.pickerStyle(.segmented)
+                if phone.origin != nil { LanguagePicker(title: ui.text("language.call"), selection: $draft.language) }
+                TextField(ui.text("number"), text: $draft.number).keyboardType(.phonePad)
             }
             if booking {
-                Section(draft.mode == "NL" ? "암스테르담 현지 시각" : "서울 현지 시각") {
-                    DatePicker("날짜와 시간", selection: $draft.date, in: Date()...).environment(\.timeZone, zone)
-                    Stepper("\(draft.party)명", value: $draft.party, in: 1...20)
-                    TextField("예약자 이름", text: $draft.name)
+                Section(draft.mode == "NL" ? ui.text("time.amsterdam") : ui.text("time.seoul")) {
+                    DatePicker(ui.text("datetime"), selection: $draft.date, in: Date()...).environment(\.timeZone, zone)
+                    Stepper(ui.text("party", draft.party), value: $draft.party, in: 1...20)
+                    TextField(ui.text("name"), text: $draft.name)
                 }
             } else {
-                Section("주문 정보") {
-                    TextField("주문 번호", text: $draft.order).autocorrectionDisabled().textInputAutocapitalization(.never)
-                    Picker("사유", selection: $draft.reason) {
-                        Text("상품 파손").tag("damaged"); Text("미배송").tag("missing")
-                        Text("오배송").tag("wrong"); Text("반품 완료").tag("returned")
+                Section(ui.text("order")) {
+                    TextField(ui.text("order.number"), text: $draft.order).autocorrectionDisabled().textInputAutocapitalization(.never)
+                    Picker(ui.text("reason"), selection: $draft.reason) {
+                        Text(ui.text("reason.damaged")).tag("damaged"); Text(ui.text("reason.missing")).tag("missing")
+                        Text(ui.text("reason.wrong")).tag("wrong"); Text(ui.text("reason.returned")).tag("returned")
                     }
-                    Text("카드 번호와 인증번호는 입력하지 마세요.").font(.footnote)
+                    Text(ui.text("order.warning")).font(.footnote)
                 }
             }
-            Section("승인 범위") {
-                Text(booking ? "보증금과 위약금이 없을 때만 지정한 시간으로 예약을 요청해요." : "첫 문의에 주문 번호를 알려줘요. 수수료 없이 원래 결제수단으로 전액 환불만 요청해요.")
-                Text("요청서에는 전화번호와 입력한 정보가 평문으로 들어갑니다. 본인만 접근하는 위치에 저장하세요. 저장해도 발신하지 않아요.").foregroundStyle(.secondary)
-                Button("Mac용 요청서 저장") {
-                    do { draft.export = try document(); draft.saving = true } catch { draft.status = "요청서를 만들지 못했습니다." }
-                }.disabled(!valid)
-                if !valid { Text("번호와 필수 항목을 확인하세요. 특수번호와 내선은 지원하지 않아요.").foregroundStyle(.secondary) }
-                if !draft.status.isEmpty { Text(draft.status) }
+            Section(ui.text("scope")) {
+                Text(booking ? ui.text("scope.book") : ui.text("scope.refund"))
             }.font(.subheadline)
-        }.navigationTitle(booking ? "식당 예약" : "환불 요청").navigationBarTitleDisplayMode(.inline)
+            if phone.origin != nil {
+                Section(ui.text("request.iphone")) {
+                    if let account = phone.account {
+                        Text(ui.text(Disclosure.storage)).font(.subheadline)
+                        Text(account.callsEnabled ? ui.text("request.deadline") : ui.text("request.saveOnly")).font(.subheadline)
+                        Button(account.callsEnabled ? ui.text("request.send") : ui.text("request.save")) {
+                            let request = fields()
+                            if request != draft.lastRequest { draft.requestID = UUID(); draft.lastRequest = request }
+                            let id = draft.requestID
+                            Task {
+                                let created = await phone.create(request, id: id)
+                                if fields() == request { draft.createdID = created }
+                            }
+                        }.disabled(!valid || phone.busy || phone.needsTranslation)
+                        if phone.busy { ProgressView(ui.text("request.check")) }
+                        if !phone.callError.isEmpty { Text(ui.text(phone.callError)) }
+                    } else { NavigationLink(ui.text("account.start")) { AccountView() } }
+                }
+            }
+            Section(ui.text("mac")) {
+                Text(ui.text(phone.origin == nil ? "language.macLocal" : "language.mac"))
+                Text(ui.text("mac.warning")).foregroundStyle(.secondary)
+                Button(ui.text("mac.save")) {
+                    do { draft.export = RequestDocument(data: try JSONEncoder().encode(fields(forMac: true))); draft.saving = true } catch { draft.status = "mac.createError" }
+                }.disabled(!valid)
+                if !valid { Text(ui.text("request.invalid")).foregroundStyle(.secondary) }
+                if !draft.status.isEmpty { Text(ui.text(draft.status)) }
+            }.font(.subheadline)
+        }.navigationTitle(booking ? ui.text("book") : ui.text("refund")).navigationBarTitleDisplayMode(.inline)
+        .navigationDestination(item: $draft.createdID) { CallView(id: $0) }
         .fileExporter(isPresented: $draft.saving, document: draft.export, contentType: .json, defaultFilename: "Pado-\(draft.mode)") { result in
-            switch result { case .success: draft.status = "저장했어요. Mac에서 발신 전에 다시 확인하세요."
-            case .failure: draft.status = "요청서 저장을 완료하지 못했습니다." }
+            switch result { case .success: draft.status = "mac.saved"
+            case .failure: draft.status = "mac.saveError" }
         }.onChange(of: draft.mode) { draft.number = ""; draft.status = "" }
     }
 }
@@ -151,6 +215,7 @@ struct RequestDocument: FileDocument {
 }
 
 struct Shopping: View {
+    @EnvironmentObject private var phone: Phone
     @StateObject private var draft = ShoppingDraft()
     var url: URL? {
         let text = draft.term.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -160,30 +225,49 @@ struct Shopping: View {
         return URL(string: draft.store == "BOL" ? "https://www.bol.com/nl/nl/s/?searchtext=\(q)" : "https://www.apple.com/\(draft.store)/search/\(q)?src=aos&tab=accessories")
     }
     var body: some View {
+        let ui = phone.language
         Form {
-            Section("검색할 곳") {
-                Picker("쇼핑몰", selection: $draft.store) { Text("bol.com").tag("BOL"); Text("Apple NL").tag("nl"); Text("Apple KR").tag("kr") }.pickerStyle(.segmented)
-                TextField("상품명", text: $draft.term).autocorrectionDisabled()
+            Section(ui.text("shop.where")) {
+                Picker(ui.text("shop.store"), selection: $draft.store) { Text("bol.com").tag("BOL"); Text("Apple NL").tag("nl"); Text("Apple KR").tag("kr") }.pickerStyle(.segmented)
+                TextField(ui.text("shop.term"), text: $draft.term).autocorrectionDisabled()
             }
             Section {
-                Text("상품명만 입력하세요. 검색하면 선택한 사이트에 검색어를 보내고 브라우저에서 결과를 열어요. 결제하지 않아요.")
-                if let url { Link("검색 결과 열기", destination: url) }
+                Text(ui.text("shop.notice"))
+                if let url { Link(ui.text("shop.open"), destination: url) }
             }
-        }.navigationTitle("상품 찾기")
+        }.navigationTitle(ui.text("shop"))
     }
 }
 
+enum Disclosure {
+    static let storage = "privacy.storage"
+    static let voice = "privacy.voice"
+    static let deletion = "privacy.delete"
+}
+
 struct PrivacyView: View {
+    @EnvironmentObject private var phone: Phone
     var body: some View {
+        let ui = phone.language
         List {
-            Section("iPhone") { Text("전화 요청은 직접 저장하기 전까지 메모리에만 있어요. iCloud에 저장하면 다른 기기에 동기화될 수 있어요. 사용한 파일은 직접 삭제하세요.") }
-            Section("상품 검색") { Text("선택한 매장의 웹사이트에서 검색 결과가 열립니다. 검색어는 해당 매장에 전달됩니다. Pado는 검색 결과를 읽거나 저장하지 않습니다.") }
-            Section("Mac에서 발신을 승인하면") { Text("Twilio와 LiveKit이 통화 음성을 전달하고 Deepgram이 상대 음성을 텍스트로 바꿔요. Mac의 Qwen이 답변과 번역을 처리합니다. ElevenLabs를 선택한 경우 읽을 문장도 전송합니다.") }
-            Section("통화 중") { Text("AI임을 먼저 알립니다. 예약과 환불 요청은 Mac에서 별도 승인합니다. 대화는 터미널 기록에 남을 수 있습니다.") }
-            Section {
-                Link("개인정보처리방침", destination: URL(string: "https://rnjsxodyd90.github.io/DualCall/privacy.html")!)
-                Link("도움말 및 문의", destination: URL(string: "https://rnjsxodyd90.github.io/DualCall/")!)
+            if phone.origin != nil {
+                Section(ui.text("privacy.iphone")) {
+                    Text(ui.text("privacy.data"))
+                    Text(ui.text(Disclosure.storage))
+                    Text(ui.text(Disclosure.voice))
+                    Text(ui.text(Disclosure.deletion))
+                }
+            } else {
+                Section(ui.text("privacy.localTitle")) { Text(ui.text("privacy.local")) }
             }
-        }.navigationTitle("개인정보 처리 방식").navigationBarTitleDisplayMode(.inline)
+            Section(ui.text("mac")) { Text(ui.text("privacy.mac")) }
+            Section(ui.text("privacy.shopping")) { Text(ui.text("privacy.results")) }
+            Section(ui.text("privacy.macApproval")) { Text(ui.text("privacy.macVoice")) }
+            Section(ui.text("privacy.macDuring")) { Text(ui.text("privacy.macConsent")) }
+            Section {
+                Link(ui.text("privacy.policy"), destination: URL(string: "https://rnjsxodyd90.github.io/DualCall/privacy.html")!)
+                Link(ui.text("support"), destination: URL(string: "https://rnjsxodyd90.github.io/DualCall/")!)
+            }
+        }.navigationTitle(ui.text("privacy")).navigationBarTitleDisplayMode(.inline)
     }
 }
