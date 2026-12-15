@@ -45,10 +45,12 @@ jobs:
           xcrun simctl status_bar "$UDID" override --time 09:41 --batteryState charged --batteryLevel 100 --wifiBars 3 --cellularBars 4 || true
           for locale in en_US nl_NL ko_KR; do
             lang=${locale%_*}
-            args=()
-            if [ "$lang" != en ]; then args=(-appLanguage "$lang"); fi
-            xcrun simctl launch --terminate-running-process "$UDID" nl.dualcall.ios -AppleLanguages "($lang)" -AppleLocale "$locale" "${args[@]}"
-            sleep 7
+            if [ "$lang" = en ]; then
+              xcrun simctl launch --terminate-running-process "$UDID" nl.dualcall.ios -AppleLanguages "($lang)" -AppleLocale "$locale"
+            else
+              xcrun simctl launch --terminate-running-process "$UDID" nl.dualcall.ios -AppleLanguages "($lang)" -AppleLocale "$locale" -appLanguage "$lang"
+            fi
+            sleep 10
             file="shots/Pado-3-$lang-$SIZE.png"
             xcrun simctl io "$UDID" screenshot --type=png "$file"
             sips -g pixelWidth -g pixelHeight "$file"
