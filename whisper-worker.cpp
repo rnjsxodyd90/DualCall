@@ -15,11 +15,11 @@ static bool cancelled(void *) {
 }
 
 int main(int argc, char **argv) {
-    if (argc != 3) return 1;
+    if (argc != 3 && argc != 4) return 1;
     setvbuf(stdin, nullptr, _IONBF, 0); // Keep cancellation bytes visible to poll().
     ggml_backend_load_all();
     auto config = whisper_context_default_params();
-    config.use_gpu = false; // Metal can abort when a sandbox blocks GPU access.
+    config.use_gpu = argc == 4; // Node retries on CPU if Metal fails, e.g. in a sandbox.
     auto *ctx = whisper_init_from_file_with_params(argv[1], config);
     if (!ctx) return 1;
     auto params = whisper_full_default_params(WHISPER_SAMPLING_GREEDY);
@@ -29,6 +29,10 @@ int main(int argc, char **argv) {
     params.greedy.best_of = 1;
     params.temperature_inc = 0;
     params.abort_callback = cancelled;
+    // Warm up once so the first real utterance is not slow.
+    std::vector<float> silence(16000);
+    params.audio_ctx = 512;
+    if (whisper_full(ctx, params, silence.data(), silence.size()) != 0) return 1;
     puts("ready");
     fflush(stdout);
 

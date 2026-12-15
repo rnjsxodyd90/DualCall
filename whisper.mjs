@@ -9,9 +9,9 @@ const model = fileURLToPath(new URL('ggml-small.bin',import.meta.url));
 const binary = fileURLToPath(new URL('.whisper-worker',import.meta.url));
 const cli = ['/opt/homebrew/bin/whisper-cli','/usr/local/bin/whisper-cli'].find(p=>existsSync(p)) || 'whisper-cli';
 
-async function resident(lang) {
+async function resident(lang, gpu) {
   if (!existsSync(binary)) return;
-  const child = spawn(binary,[model,lang],{stdio:['pipe','pipe','ignore']});
+  const child = spawn(binary,gpu ? [model,lang,'gpu'] : [model,lang],{stdio:['pipe','pipe','ignore']});
   const exited = new Promise(resolve=>child.once('close',resolve));
   const stop = ()=>child.kill('SIGKILL');
   child.stdin.on('error',stop);
@@ -27,6 +27,7 @@ async function resident(lang) {
     return;
   }
   return {
+    gpu,
     async run(pcm) {
       const header = Buffer.alloc(4);
       header.writeUInt32LE(pcm.length);
@@ -69,7 +70,7 @@ function fallback(lang) {
 export async function createWhisper(lang) {
   if (lang !== 'ko' && lang !== 'nl') throw RangeError('Use ko or nl for Whisper.');
   await access(model);
-  const worker = await resident(lang);
+  const worker = await resident(lang,true) || await resident(lang,false);
   const engine = worker || fallback(lang);
   const closed = new AbortController();
   let queue = Promise.resolve();
@@ -102,5 +103,5 @@ export async function createWhisper(lang) {
     await engine.close();
     await queue;
   }
-  return {transcribe,close,backend:worker ? 'whisper-worker' : 'whisper-cli'};
+  return {transcribe,close,backend:worker ? `whisper-worker (${worker.gpu ? 'GPU' : 'CPU'})` : 'whisper-cli'};
 }

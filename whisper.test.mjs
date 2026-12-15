@@ -25,7 +25,7 @@ for (const [lang,phrase,expected] of [
   const pcm=execFileSync(sox,['-D','-t','wav','-','-r','16000','-c','1','-b','16','-e','signed-integer','-t','raw','-'],{input:await voice.synthesize(phrase)});
   const w = await createWhisper(lang);
   t.after(()=>w.close());
-  assert.equal(w.backend,local('.whisper-worker') ? 'whisper-worker' : 'whisper-cli');
+  assert.match(w.backend,local('.whisper-worker') ? /^whisper-worker \((GPU|CPU)\)$/ : /^whisper-cli$/);
   await assert.rejects(w.transcribe(Buffer.alloc(1)),TypeError);
   await assert.rejects(w.transcribe(pcm,AbortSignal.abort()),aborted);
   const controller = new AbortController();
