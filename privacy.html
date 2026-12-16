@@ -1,90 +1,155 @@
 <!doctype html>
-<html lang="ko">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="referrer" content="no-referrer">
-  <title>파도 Pado | 개인정보 처리방침</title>
+  <title>Pado | Privacy policy · Privacybeleid · 개인정보 처리방침</title>
   <style>
     :root { --ink:#152331; --accent:#095eaa; --paper:#fff; --tint:#eff6fc; color-scheme:light dark }
-    @media (prefers-color-scheme:dark) {
-      :root { --ink:#f2f6fa; --accent:#91cdff; --paper:#101820; --tint:#192b3a }
-    }
-    body { max-width:35rem; margin:auto; padding:1.5rem clamp(1.25rem,5vw,2rem) 3rem;
-      font:1.0625rem/1.7 system-ui,sans-serif; color:var(--ink); background:var(--paper);
-      word-break:keep-all; overflow-wrap:anywhere; text-wrap:pretty }
+    @media (prefers-color-scheme:dark) { :root { --ink:#f2f6fa; --accent:#91cdff; --paper:#101820; --tint:#192b3a } }
+    body { max-width:35rem; margin:auto; padding:1.5rem clamp(1.25rem,5vw,2rem) 3rem; font:1.0625rem/1.7 system-ui,sans-serif; color:var(--ink); background:var(--paper); overflow-wrap:anywhere; text-wrap:pretty }
+    [lang=ko] { word-break:keep-all }
     nav,footer { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:.3rem 1rem; font-size:1rem }
     nav strong { font-size:1.25rem; letter-spacing:-.03em }
     a { color:var(--accent); text-underline-offset:.2em }
-    nav a,footer a,summary { padding:.625rem 0 }
-    a:hover,summary:hover { text-decoration:underline .14em }
+    nav a,footer a { padding:.625rem 0 }
+    a:hover { text-decoration:underline .14em }
     :focus-visible { outline:.18rem solid var(--accent); outline-offset:.2rem }
-    h1,h2 { line-height:1.3; letter-spacing:-.035em; margin:0 0 .75rem; text-wrap:balance }
+    h1,h2,h3 { line-height:1.3; letter-spacing:-.03em; margin:0 0 .75rem; text-wrap:balance }
     h1 { margin-top:clamp(2rem,6vw,4rem); font-size:clamp(1.875rem,6vw,2.5rem) }
-    h2 { font-size:1.375rem }
-    section,footer { margin-top:clamp(2.4rem,6vw,3.5rem); scroll-margin-top:1.5rem }
+    h2 { font-size:1.375rem; margin-top:2.2rem }
+    article { margin-top:clamp(2.4rem,6vw,3.5rem); scroll-margin-top:1.5rem }
+    article+article { border-top:.0625rem solid color-mix(in srgb,var(--ink) 18%,transparent) }
+    footer { margin-top:3rem }
     p,ol,ul { margin:.625rem 0 }
     ol,ul { padding-left:1.5rem }
     li+li { margin-top:.5rem }
     li::marker { font-weight:700; color:var(--accent) }
-    details { background:var(--tint); padding:.25rem 1rem; margin-top:1rem }
-    summary { cursor:pointer; font-weight:650 }
+    .langs { display:flex; gap:1rem; margin-top:1rem }
+    table { border-collapse:collapse; width:100%; font-size:.9375rem; font-variant-numeric:tabular-nums }
+    th,td { text-align:left; padding:.45rem .5rem .45rem 0; border-bottom:.0625rem solid color-mix(in srgb,var(--ink) 18%,transparent); vertical-align:top }
   </style>
 </head>
 <body>
-  <nav aria-label="파도 안내">
+  <nav aria-label="Pado">
     <strong>Pado</strong>
-    <a href="index.html">사용 안내 및 지원</a>
+    <a href="index.html">Help and support</a>
   </nav>
+  <div class="langs"><a href="#en" lang="en">English</a><a href="#nl" lang="nl">Nederlands</a><a href="#ko" lang="ko">한국어</a></div>
   <main>
-    <h1>파도 개인정보 처리방침</h1>
-    <p>이 방침은 파도(Pado) iPhone 앱과 이 지원 사이트에 적용됩니다. 요청서를 별도 Mac 프로그램에서 사용할 때의 정보 처리도 설명합니다.</p>
-    <a href="#delete">저장한 정보 삭제 방법</a>
-
-    <section>
-      <h2>iPhone에서 작성한 정보</h2>
-      <p>앱은 회원 가입이나 로그인을 요구하지 않습니다. 광고나 이용 분석 도구를 쓰지 않으며 사용자를 추적하지 않습니다.</p>
-      <p>저장 전에는 요청서 내용을 앱 메모리에만 둡니다. 앱은 요청서를 개발자 서버로 보내지 않습니다. <strong>Mac용 요청서 저장</strong>을 누르면 선택한 위치에 다음 정보를 평문 JSON 파일로 저장합니다.</p>
+    <article id="en" lang="en">
+      <h1>Pado privacy policy</h1>
+      <p>This policy applies to the Pado iPhone app (version 0.3.0 and later), the Pado call server and this website. It is in effect from 2026-12-16.</p>
+      <h2>Who is responsible</h2>
+      <p>Pado is made and operated by Tae yong Kwon, an individual developer in the Netherlands. He is the controller of your personal data. Contact: <a href="mailto:rnjsxodyd@gmail.com?subject=Pado%20privacy">rnjsxodyd@gmail.com</a>.</p>
+      <h2>What Pado uses, and why</h2>
       <ul>
-        <li>공통: 국가, 전화할 곳의 번호, 요청 종류</li>
-        <li>식당 예약: 예약자 이름, 날짜와 시간, 인원</li>
-        <li>환불 요청: 주문 번호와 사유</li>
+        <li><strong>Account.</strong> Your username and password. The server stores a scrypt hash of the password, not the password. The server gives your account a random ID. Your iPhone keeps a sign-in token in its Keychain. The server stores a hash of the token. The token expires after 7 days.</li>
+        <li><strong>Call requests.</strong> The call language, the phone number that you want to call and your request. A booking includes a name, a date, a time and the number of people. A refund request includes an order number and a reason. The server stores a request when you send it, also before any call.</li>
+        <li><strong>Calls.</strong> The server keeps the status, a short result and, for automatic conversations, the questions, parts of the answers and a summary. Pado does not keep a recording or a full transcript of the call.</li>
+        <li><strong>Purchases and usage.</strong> Apple's signed transaction, the product, the subscription period, your call minutes and call attempts. Pado uses these to calculate your minutes and to prevent duplicate credits. Pado never receives your card details.</li>
       </ul>
-      <p>앱은 파일을 암호화하지 않습니다. 파일에 접근할 수 있는 사람은 내용을 읽을 수 있습니다. iCloud Drive 등 클라우드를 선택하면 해당 업체가 파일을 저장하고 다른 기기와 동기화할 수 있습니다.</p>
-    </section>
-
-    <section>
-      <h2>외부 브라우저에서 상품 검색</h2>
-      <p><strong>검색 결과 열기</strong>를 누르면 외부 브라우저가 검색어를 포함한 주소를 엽니다. 선택한 bol.com 또는 Apple이 검색어와 IP 주소 등을 받을 수 있습니다. 검색어는 브라우저 방문 기록에 남을 수 있습니다.</p>
-    </section>
-
-    <section>
-      <h2>Mac에서 승인한 통화</h2>
-      <p>iPhone 앱은 전화를 걸지 않습니다. 파일을 옮기는 것만으로는 발신을 승인할 수 없습니다. Mac에서 전송과 발신을 승인하면 다음 업체와 프로그램이 통화를 처리합니다.</p>
+      <p>Pado has no advertisements, no analytics tools and no tracking. Pado does not sell personal data.</p>
+      <p><strong>Legal grounds.</strong> Pado processes your account, requests, calls and purchases to provide the service that you ask for (performance of a contract). Pado keeps usage limits, security records and duplicate-credit checks because it has a legitimate interest in preventing misuse and uncontrolled cost. At the start of each call, the AI says that it is an AI and asks the other person to agree to cloud voice processing. If the person does not agree, the AI stops the enquiry.</p>
+      <h2>Who receives data</h2>
+      <table><thead><tr><th>Recipient</th><th>What and why</th></tr></thead><tbody><tr><td>Twilio</td><td>Places the call. Receives the two phone numbers and the call audio. Keeps call records (time, duration, status).</td></tr><tr><td>LiveKit Cloud</td><td>Carries the call audio between the telephone network and the Pado server.</td></tr><tr><td>Deepgram (through LiveKit Inference)</td><td>Converts the other person's speech to text. This can include personal data that the person says.</td></tr><tr><td>ElevenLabs</td><td>Converts the sentences that the AI speaks to audio. A sentence can include a booking name or an order number.</td></tr><tr><td>Apple</td><td>Processes purchases and gives Pado a signed transaction that includes your account ID.</td></tr><tr><td>Tailscale (Funnel)</td><td>Relays the encrypted connection between your iPhone and the Pado server. It can see your IP address but not the content.</td></tr></tbody></table>
+      <p>The other person on the call hears the synthetic voice and the details in your request. A refund enquiry can give the order number and the reason in the first question.</p>
+      <p>A language model on the Pado server prepares questions and sorts answers. Pado does not send the conversation to an external language model.</p>
+      <p>The Pado server is a computer in the Netherlands. The companies in the table can process data outside the European Economic Area, including in the United States. Their own terms describe the safeguards that they use for such transfers.</p>
+      <h2>How long Pado keeps data</h2>
       <ul>
-        <li>Twilio는 전화번호로 발신합니다. Twilio와 LiveKit Cloud가 통화 음성을 전달합니다.</li>
-        <li>Deepgram은 상대방의 음성을 텍스트로 바꿉니다. Mac의 Qwen은 답변과 번역을 처리합니다.</li>
-        <li>ElevenLabs를 선택한 경우에는 읽을 문장을 이 업체로 보냅니다.</li>
+        <li><strong>Requests and call history:</strong> 30 days after you send the request, or until you delete your account. Cancellation does not delete a request.</li>
+        <li><strong>Account:</strong> until you delete it.</li>
+        <li><strong>Purchases and usage:</strong> until you delete your account. After deletion, the server keeps a keyed hash of each transaction ID, without your account ID, to prevent duplicate credits. It also keeps the daily totals of call time and attempts, without your account ID.</li>
+        <li>Twilio, LiveKit, Deepgram, ElevenLabs and Apple keep their own records. Their policies apply to those records.</li>
       </ul>
-      <p>AI는 통화 시작 시 자신이 AI임을 알립니다. 환불은 첫 문의에서 상대방에게 주문 번호와 사유를 알립니다. 예약자 이름은 승인한 예약 요청에 포함됩니다. 예약과 환불 요청은 발신과 별도로 승인합니다.</p>
-    </section>
-
-    <section id="delete">
-      <h2>보관과 삭제</h2>
-      <p>앱을 삭제해도 내보낸 파일이 남을 수 있습니다. 사용 후 파일 앱, Mac, 클라우드에서 요청서와 사본을 직접 삭제하세요. 필요한 경우 각 위치의 휴지통이나 ‘최근 삭제된 항목’도 비우세요.</p>
-      <p>Mac 터미널에 대화와 번역이 남을 수 있습니다. 터미널 기록과 브라우저 방문 기록은 별도로 지우세요. 파일을 삭제해도 외부 업체의 기록은 지워지지 않습니다. 보관 기간과 삭제 절차는 각 업체의 정책을 확인하세요.</p>
-    </section>
-
-    <section>
-      <h2>지원 사이트와 문의 기록</h2>
-      <p>이 사이트에는 광고나 분석 스크립트가 없습니다. 호스팅 업체인 GitHub Pages는 보안을 위해 방문자의 IP 주소를 기록하고 저장합니다. <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub 개인정보 처리방침</a>을 참고하세요.</p>
-      <p><a href="https://github.com/rnjsxodyd90/DualCall/issues">GitHub Issues</a>에 쓴 글과 계정명은 공개됩니다. 개인정보, 요청서, 통화 기록, 인증 정보는 절대 올리지 마세요.</p>
-      <p>개인정보 문의나 개발자가 보유한 문의 기록의 열람·삭제 요청은 <a href="mailto:rnjsxodyd@gmail.com?subject=Pado%20privacy">rnjsxodyd@gmail.com</a>로 보내세요. 개발자는 답변을 위해 발신 주소와 문의 내용을 확인합니다. 민감한 정보는 보내지 마세요.</p>
-    </section>
+      <p>Requests are encrypted in the server database. Connections between the app and the server use HTTPS.</p>
+      <h2 id="delete">Delete your account</h2>
+      <p>In the app, go to <strong>Account and minutes → Delete account</strong>. End an active call first. Deletion removes your username, password hash, sign-in tokens, requests, call history, purchases and remaining minutes from the Pado server. Deletion does not cancel an Apple subscription and does not give a refund. Cancel the subscription in your Apple account settings.</p>
+      <h2>Files and product searches</h2>
+      <p>If you save a request as a file, the file contains the request in plain text. Delete the file after use. If you open a product search, your browser sends the search term to the shop that you selected (bol.com or Apple).</p>
+      <h2>Your rights</h2>
+      <p>You can ask for access to your data, correction, deletion, restriction or a copy, and you can object to processing. People who received a Pado call have the same rights. Send your request to <a href="mailto:rnjsxodyd@gmail.com?subject=Pado%20privacy">rnjsxodyd@gmail.com</a>. You get an answer within one month. You can also complain to your data protection authority. In the Netherlands, this is the Autoriteit Persoonsgegevens.</p>
+      <h2>This website</h2>
+      <p>This website has no advertisements and no analytics scripts. GitHub Pages hosts it and logs visitor IP addresses for security. Posts on <a href="https://github.com/rnjsxodyd90/DualCall/issues">GitHub Issues</a> are public. Do not put personal data there.</p>
+    </article>
+    <article id="nl" lang="nl">
+      <h1>Privacybeleid van Pado</h1>
+      <p>Dit beleid geldt voor de Pado-app voor iPhone (versie 0.3.0 en later), de Pado-belserver en deze website. Het geldt vanaf 2026-12-16.</p>
+      <h2>Wie is verantwoordelijk</h2>
+      <p>Pado wordt gemaakt en beheerd door Tae yong Kwon, een zelfstandige ontwikkelaar in Nederland. Hij is de verwerkingsverantwoordelijke voor je persoonsgegevens. Contact: <a href="mailto:rnjsxodyd@gmail.com?subject=Pado%20privacy">rnjsxodyd@gmail.com</a>.</p>
+      <h2>Wat Pado gebruikt en waarom</h2>
+      <ul>
+        <li><strong>Account.</strong> Je gebruikersnaam en wachtwoord. De server bewaart een scrypt-hash van het wachtwoord, niet het wachtwoord zelf. De server geeft je account een willekeurig ID. Je iPhone bewaart een inlogtoken in de Sleutelhanger. De server bewaart een hash van het token. Het token verloopt na 7 dagen.</li>
+        <li><strong>Belverzoeken.</strong> De gesprekstaal, het telefoonnummer dat je wilt bellen en je verzoek. Een reservering bevat een naam, datum, tijd en aantal personen. Een terugbetalingsverzoek bevat een bestelnummer en een reden. De server bewaart een verzoek zodra je het verstuurt, ook vóór een gesprek.</li>
+        <li><strong>Gesprekken.</strong> De server bewaart de status, een kort resultaat en, bij automatische gesprekken, de vragen, delen van de antwoorden en een samenvatting. Pado bewaart geen opname en geen volledig transcript van het gesprek.</li>
+        <li><strong>Aankopen en gebruik.</strong> De ondertekende transactie van Apple, het product, de abonnementsperiode, je belminuten en belpogingen. Pado gebruikt deze gegevens om je minuten te berekenen en dubbele tegoeden te voorkomen. Pado ontvangt nooit je betaalgegevens.</li>
+      </ul>
+      <p>Pado heeft geen advertenties, geen analysetools en geen tracking. Pado verkoopt geen persoonsgegevens.</p>
+      <p><strong>Grondslagen.</strong> Pado verwerkt je account, verzoeken, gesprekken en aankopen om de dienst te leveren waar je om vraagt (uitvoering van een overeenkomst). Pado houdt gebruikslimieten, beveiligingsgegevens en controles op dubbele tegoeden bij vanwege een gerechtvaardigd belang: misbruik en onbeheersbare kosten voorkomen. Aan het begin van elk gesprek zegt de AI dat het een AI is en vraagt de AI de andere persoon om akkoord voor spraakverwerking in de cloud. Zonder akkoord stopt de AI de vraag.</p>
+      <h2>Wie gegevens ontvangt</h2>
+      <table><thead><tr><th>Ontvanger</th><th>Wat en waarom</th></tr></thead><tbody><tr><td>Twilio</td><td>Zet het gesprek op. Ontvangt beide telefoonnummers en de audio van het gesprek. Bewaart gespreksgegevens (tijdstip, duur, status).</td></tr><tr><td>LiveKit Cloud</td><td>Verstuurt de audio tussen het telefoonnet en de Pado-server.</td></tr><tr><td>Deepgram (via LiveKit Inference)</td><td>Zet de spraak van de andere persoon om in tekst. Daarin kunnen persoonsgegevens staan die de persoon noemt.</td></tr><tr><td>ElevenLabs</td><td>Zet de zinnen die de AI uitspreekt om in audio. Een zin kan een reserveringsnaam of bestelnummer bevatten.</td></tr><tr><td>Apple</td><td>Verwerkt aankopen en geeft Pado een ondertekende transactie met je account-ID.</td></tr><tr><td>Tailscale (Funnel)</td><td>Geeft de versleutelde verbinding tussen je iPhone en de Pado-server door. Tailscale kan je IP-adres zien, maar niet de inhoud.</td></tr></tbody></table>
+      <p>De andere persoon in het gesprek hoort de synthetische stem en de gegevens uit je verzoek. Bij een terugbetaling kan de AI het bestelnummer en de reden al in de eerste vraag noemen.</p>
+      <p>Een taalmodel op de Pado-server bereidt vragen voor en sorteert antwoorden. Pado stuurt het gesprek niet naar een extern taalmodel.</p>
+      <p>De Pado-server is een computer in Nederland. De bedrijven in de tabel kunnen gegevens buiten de Europese Economische Ruimte verwerken, ook in de Verenigde Staten. Hun eigen voorwaarden beschrijven de waarborgen voor die doorgifte.</p>
+      <h2>Hoe lang Pado gegevens bewaart</h2>
+      <ul>
+        <li><strong>Verzoeken en gespreksgeschiedenis:</strong> 30 dagen nadat je het verzoek hebt verstuurd, of tot je je account verwijdert. Annuleren verwijdert een verzoek niet.</li>
+        <li><strong>Account:</strong> tot je het verwijdert.</li>
+        <li><strong>Aankopen en gebruik:</strong> tot je je account verwijdert. Daarna bewaart de server een hash met sleutel van elk transactie-ID, zonder je account-ID, om dubbele tegoeden te voorkomen. De server bewaart ook de dagtotalen van beltijd en pogingen, zonder je account-ID.</li>
+        <li>Twilio, LiveKit, Deepgram, ElevenLabs en Apple bewaren hun eigen gegevens. Daarvoor geldt hun eigen beleid.</li>
+      </ul>
+      <p>Verzoeken staan versleuteld in de database van de server. Verbindingen tussen de app en de server gebruiken HTTPS.</p>
+      <h2>Je account verwijderen</h2>
+      <p>Ga in de app naar <strong>Account en belminuten → Account verwijderen</strong>. Beëindig eerst een actief gesprek. Verwijderen wist je gebruikersnaam, wachtwoordhash, inlogtokens, verzoeken, gespreksgeschiedenis, aankopen en resterende minuten van de Pado-server. Verwijderen zegt een Apple-abonnement niet op en geeft geen terugbetaling. Zeg het abonnement op in de instellingen van je Apple-account.</p>
+      <h2>Bestanden en productzoekopdrachten</h2>
+      <p>Als je een verzoek als bestand bewaart, staat het verzoek als leesbare tekst in het bestand. Verwijder het bestand na gebruik. Als je een productzoekopdracht opent, stuurt je browser de zoekterm naar de gekozen winkel (bol.com of Apple).</p>
+      <h2>Je rechten</h2>
+      <p>Je kunt vragen om inzage, correctie, verwijdering, beperking of een kopie van je gegevens, en je kunt bezwaar maken tegen verwerking. Mensen die door Pado zijn gebeld, hebben dezelfde rechten. Stuur je verzoek naar <a href="mailto:rnjsxodyd@gmail.com?subject=Pado%20privacy">rnjsxodyd@gmail.com</a>. Je krijgt binnen één maand antwoord. Je kunt ook een klacht indienen bij de Autoriteit Persoonsgegevens.</p>
+      <h2>Deze website</h2>
+      <p>Deze website heeft geen advertenties en geen analysescripts. GitHub Pages host de site en registreert IP-adressen van bezoekers voor de beveiliging. Berichten op <a href="https://github.com/rnjsxodyd90/DualCall/issues">GitHub Issues</a> zijn openbaar. Zet daar geen persoonsgegevens.</p>
+    </article>
+    <article id="ko" lang="ko">
+      <h1>파도 개인정보 처리방침</h1>
+      <p>이 방침은 파도(Pado) iPhone 앱(0.3.0 이상), 파도 통화 서버와 이 사이트에 적용됩니다. 시행일은 2026-12-16입니다.</p>
+      <h2>책임자</h2>
+      <p>파도는 네덜란드에 있는 개인 개발자 권태용(Tae yong Kwon)이 만들고 운영합니다. 권태용이 개인정보 처리 책임자입니다. 문의: <a href="mailto:rnjsxodyd@gmail.com?subject=Pado%20privacy">rnjsxodyd@gmail.com</a>.</p>
+      <h2>사용하는 정보와 목적</h2>
+      <ul>
+        <li><strong>계정.</strong> 사용자 이름과 비밀번호입니다. 서버는 비밀번호 대신 scrypt 해시를 저장합니다. 서버는 계정에 무작위 ID를 부여합니다. iPhone은 로그인 토큰을 키체인에 보관합니다. 서버는 토큰의 해시를 저장합니다. 토큰은 7일 후 만료됩니다.</li>
+        <li><strong>전화 요청.</strong> 통화 언어, 전화할 번호와 요청 내용입니다. 예약에는 이름, 날짜, 시간과 인원이 들어갑니다. 환불 요청에는 주문 번호와 사유가 들어갑니다. 서버는 요청을 보낸 즉시 저장합니다. 전화를 걸기 전에도 저장합니다.</li>
+        <li><strong>통화.</strong> 서버는 상태와 짧은 결과를 보관합니다. 자동 대화에서는 질문, 답변 일부와 요약도 보관합니다. 파도는 통화 녹음이나 대화 전문을 보관하지 않습니다.</li>
+        <li><strong>구입과 사용량.</strong> Apple이 서명한 거래 정보, 상품, 구독 기간, 통화 시간과 발신 시도 횟수입니다. 파도는 이 정보로 통화 시간을 계산하고 중복 지급을 막습니다. 파도는 카드 정보를 받지 않습니다.</li>
+      </ul>
+      <p>파도에는 광고, 분석 도구와 추적 기능이 없습니다. 파도는 개인정보를 판매하지 않습니다.</p>
+      <p><strong>처리 근거.</strong> 파도는 사용자가 요청한 서비스를 제공하려고 계정, 요청, 통화와 구입 정보를 처리합니다(계약 이행). 파도는 오남용과 통제할 수 없는 비용을 막으려고 사용 한도, 보안 기록과 중복 지급 확인값을 유지합니다(정당한 이익). AI는 통화를 시작할 때 자신이 AI임을 알리고 클라우드 음성 처리에 동의하는지 묻습니다. 상대방이 동의하지 않으면 AI는 문의를 중단합니다.</p>
+      <h2>정보를 받는 곳</h2>
+      <table><thead><tr><th>받는 곳</th><th>내용과 목적</th></tr></thead><tbody><tr><td>Twilio</td><td>전화를 겁니다. 두 전화번호와 통화 음성을 받습니다. 통화 기록(시각, 시간, 상태)을 보관합니다.</td></tr><tr><td>LiveKit Cloud</td><td>전화망과 파도 서버 사이에서 통화 음성을 전달합니다.</td></tr><tr><td>Deepgram (LiveKit Inference 경유)</td><td>상대방의 음성을 글로 바꿉니다. 상대방이 말한 개인정보가 포함될 수 있습니다.</td></tr><tr><td>ElevenLabs</td><td>AI가 말할 문장을 음성으로 바꿉니다. 문장에 예약자 이름이나 주문 번호가 들어갈 수 있습니다.</td></tr><tr><td>Apple</td><td>구입을 처리하고 계정 ID가 들어 있는 서명된 거래 정보를 파도에 제공합니다.</td></tr><tr><td>Tailscale (Funnel)</td><td>iPhone과 파도 서버 사이의 암호화된 연결을 중계합니다. IP 주소는 볼 수 있지만 내용은 볼 수 없습니다.</td></tr></tbody></table>
+      <p>통화 상대방은 합성 음성과 요청에 들어 있는 내용을 듣습니다. 환불 문의에서는 첫 질문에서 주문 번호와 사유를 알릴 수 있습니다.</p>
+      <p>파도 서버의 언어 모델이 질문을 준비하고 답변을 분류합니다. 파도는 대화를 외부 언어 모델에 보내지 않습니다.</p>
+      <p>파도 서버는 네덜란드에 있는 컴퓨터입니다. 표의 업체는 미국 등 유럽경제지역 밖에서 정보를 처리할 수 있습니다. 국외 이전 보호조치는 각 업체의 약관에 있습니다.</p>
+      <h2>보관 기간</h2>
+      <ul>
+        <li><strong>요청과 통화 내역:</strong> 요청을 보낸 후 30일, 또는 계정을 삭제할 때까지입니다. 취소해도 요청은 삭제되지 않습니다.</li>
+        <li><strong>계정:</strong> 삭제할 때까지입니다.</li>
+        <li><strong>구입과 사용량:</strong> 계정을 삭제할 때까지입니다. 삭제 후에도 서버는 중복 지급을 막으려고 거래 ID의 키 해시를 계정 ID 없이 보관합니다. 통화 시간과 시도 횟수의 일별 합계도 계정 ID 없이 보관합니다.</li>
+        <li>Twilio, LiveKit, Deepgram, ElevenLabs와 Apple은 자체 기록을 보관합니다. 그 기록에는 각 업체의 정책이 적용됩니다.</li>
+      </ul>
+      <p>요청은 서버 데이터베이스에 암호화해 저장합니다. 앱과 서버는 HTTPS로 연결합니다.</p>
+      <h2>계정 삭제</h2>
+      <p>앱에서 <strong>계정과 통화 시간 → 계정 삭제</strong>로 이동하세요. 진행 중인 통화는 먼저 끝내세요. 삭제하면 파도 서버에서 사용자 이름, 비밀번호 해시, 로그인 토큰, 요청, 통화 내역, 구입 내역과 남은 통화 시간이 지워집니다. 삭제해도 Apple 구독은 해지되지 않고 환불되지 않습니다. 구독은 Apple 계정 설정에서 해지하세요.</p>
+      <h2>파일과 상품 검색</h2>
+      <p>요청을 파일로 저장하면 파일에 요청 내용이 평문으로 들어갑니다. 사용 후 파일을 삭제하세요. 상품 검색을 열면 브라우저가 선택한 판매처(bol.com 또는 Apple)에 검색어를 보냅니다.</p>
+      <h2>사용자의 권리</h2>
+      <p>본인 정보의 열람, 정정, 삭제, 처리 제한과 사본을 요청할 수 있고 처리에 이의를 제기할 수 있습니다. 파도의 전화를 받은 사람도 같은 권리가 있습니다. 요청은 <a href="mailto:rnjsxodyd@gmail.com?subject=Pado%20privacy">rnjsxodyd@gmail.com</a>로 보내세요. 한 달 안에 답변합니다. 개인정보 감독기관에 민원을 낼 수도 있습니다. 네덜란드의 감독기관은 Autoriteit Persoonsgegevens입니다.</p>
+      <h2>이 사이트</h2>
+      <p>이 사이트에는 광고와 분석 스크립트가 없습니다. GitHub Pages가 사이트를 호스팅하고 보안을 위해 방문자의 IP 주소를 기록합니다. <a href="https://github.com/rnjsxodyd90/DualCall/issues">GitHub Issues</a>의 글은 공개됩니다. 개인정보를 올리지 마세요.</p>
+    </article>
   </main>
   <footer>
-    <span>수정일 <time datetime="2026-12-15">2026-12-15</time></span>
-    <a href="index.html#support">지원 문의</a>
+    <span>Updated <time datetime="2026-12-16">2026-12-16</time> · Pado 0.3.0</span>
+    <a href="index.html">Help and support</a>
   </footer>
 </body>
 </html>
