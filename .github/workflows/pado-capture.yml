@@ -7,57 +7,60 @@ permissions:
 jobs:
   capture:
     runs-on: macos-26
-    timeout-minutes: 12
-    strategy:
-      fail-fast: false
-      matrix:
-        size: [large, medium]
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v5
         with:
           persist-credentials: false
       - name: Boot iPhone simulator
-        env:
-          SIZE: ${{ matrix.size }}
         run: |
           set -euo pipefail
           xcodebuild -version
-          if [ "$SIZE" = large ]; then names='^iPhone (17 Pro Max|16 Pro Max|15 Pro Max|16 Plus)$'; else names='^iPhone (17 Pro|16 Pro|15 Pro|16|17)$'; fi
+          names='^iPhone (17 Pro Max|16 Pro Max|15 Pro Max|16 Plus)$'
           id=$(xcrun simctl list devices available -j | jq -r --arg names "$names" '[.devices|to_entries|.[]|select(.key|contains("iOS-"))|.value[]|select(.name|test($names))]|last|.udid // empty')
           test -n "$id"
           echo "UDID=$id" >> "$GITHUB_ENV"
           xcrun simctl boot "$id"
-      - name: Build offline release
-        run: |
-          set -euo pipefail
-          xcodebuild -quiet -project ios/Pado.xcodeproj -scheme Pado -destination "id=$UDID" -configuration Release -derivedDataPath "$RUNNER_TEMP/Build" CODE_SIGNING_ALLOWED=NO ONLY_ACTIVE_ARCH=YES build
-          app="$RUNNER_TEMP/Build/Build/Products/Release-iphonesimulator/Pado.app"
-          test -d "$app" && test ! -s "$app/PadoOrigin.txt"
-          codesign -s - --force "$app"
-          xcrun simctl bootstatus "$UDID" -b
-          xcrun simctl install "$UDID" "$app"
-      - name: Capture the actual home screen in three languages
+          xcrun simctl bootstatus "$id" -b
+          xcrun simctl list devices booted
+      - name: Host the real views and capture them
         env:
-          SIZE: ${{ matrix.size }}
+          PADO_ORIGIN: ${{ secrets.PADO_ORIGIN }}
+          TEST_RUNNER_PADO_PASS: ${{ secrets.PADO_REVIEW_PASS }}
         run: |
-          set -euo pipefail
+          set -uo pipefail
           mkdir -p shots
           xcrun simctl status_bar "$UDID" override --time 09:41 --batteryState charged --batteryLevel 100 --wifiBars 3 --cellularBars 4 || true
-          for locale in en_US nl_NL ko_KR; do
-            lang=${locale%_*}
-            if [ "$lang" = en ]; then
-              xcrun simctl launch --terminate-running-process "$UDID" nl.dualcall.ios -AppleLanguages "($lang)" -AppleLocale "$locale"
-            else
-              xcrun simctl launch --terminate-running-process "$UDID" nl.dualcall.ios -AppleLanguages "($lang)" -AppleLocale "$locale" -appLanguage "$lang"
-            fi
-            sleep 10
-            file="shots/Pado-3-$lang-$SIZE.png"
-            xcrun simctl io "$UDID" screenshot --type=png "$file"
-            sips -g pixelWidth -g pixelHeight "$file"
-          done
+          (
+            while :; do
+              c=$(xcrun simctl get_app_container "$UDID" nl.dualcall.ios data 2>/dev/null || true)
+              if [ -n "$c" ] && [ -d "$c/Documents" ]; then
+                for r in "$c"/Documents/shot-*.req; do
+                  [ -e "$r" ] || continue
+                  n=$(basename "$r" .req); n=${n#shot-}
+                  xcrun simctl io "$UDID" screenshot --type=png "shots/$n.png" >/dev/null 2>&1 || true
+                  mv "$r" "${r%.req}.done"
+                done
+                [ -f "$c/Documents/capture-log.txt" ] && cp "$c/Documents/capture-log.txt" shots/capture-log.txt
+              fi
+              sleep 0.3
+            done
+          ) &
+          watcher=$!
+          xcodebuild test -project ios/Pado.xcodeproj -scheme Pado -destination "id=$UDID" -derivedDataPath "$RUNNER_TEMP/Build" \
+            PADO_API_ORIGIN="$PADO_ORIGIN" ENABLE_TESTABILITY=YES CODE_SIGN_IDENTITY=- > "$RUNNER_TEMP/xcodebuild.log" 2>&1
+          status=$?
+          sleep 2
+          kill "$watcher" || true
+          grep -E "error:|Capture: |Test Case|\*\* TEST|Testing failed|failed:|Fatal|crash" "$RUNNER_TEMP/xcodebuild.log" | tail -n 120 || true
+          if [ "$status" -ne 0 ]; then tail -n 60 "$RUNNER_TEMP/xcodebuild.log"; fi
+          ls -la shots
+          for f in shots/*.png; do sips -g pixelWidth -g pixelHeight "$f" | tail -n 2 | tr '\n' ' '; echo "$f"; done
+          exit "$status"
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
-          name: Pado-${{ matrix.size }}
-          path: shots/*.png
+          name: Pado-shots
+          path: shots/*
           retention-days: 1
-          if-no-files-found: error
+          if-no-files-found: warn

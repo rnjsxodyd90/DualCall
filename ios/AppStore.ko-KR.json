@@ -1,0 +1,9 @@
+{
+  "name": "Pado: AI Personal Assistant",
+  "subtitle": "식당 예약과 환불 문의를 위한 전화 요청서",
+  "keywords": "네덜란드,한국,암스테르담,예약,환불,반품,전화,요청서,쇼핑,파도",
+  "description": "파도는 네덜란드와 한국에서 식당 예약이나 환불 문의에 필요한 정보를 정리하는 iPhone 앱입니다. 화면은 한국어로 제공됩니다.\n\n식당 예약: 암스테르담 또는 서울 현지 시각으로 날짜와 시간을 정하고 인원과 예약자 이름을 입력하세요.\n환불 문의: 주문 번호와 사유를 입력하고 전액 환불 조건을 확인하세요.\n상품 찾기: bol.com이나 Apple Store를 선택하면 브라우저에서 검색 결과가 열립니다.\n\niPhone에서는 전화를 걸거나 예약과 환불을 처리하지 않습니다. AI 통화에는 Pado 통화 프로그램과 별도의 통신 서비스를 설정한 Mac이 필요합니다. 통신 서비스 요금이 발생할 수 있습니다. 요청서를 Mac으로 옮긴 후 발신을 별도로 승인해야 합니다. 요청서에는 전화번호와 입력 정보가 암호화되지 않은 상태로 저장됩니다. 본인만 접근할 수 있는 위치를 선택하세요.",
+  "reviewNotes": "This Korean-language iPhone app prepares requests for a separate Mac-based AI calling workflow. There is no account, purchase, or calling service in the iPhone app. The Mac workflow requires separate setup and provider accounts. Exporting a request does not authorize or place a call.\n\n1. Tap 식당 예약 (restaurant reservation). Select 네덜란드. Enter 0201234567 as a format example only. Choose a future time and enter Kim. Tap Mac용 요청서 저장 to export a JSON file to Files. Do not call the example number. Delete the file after the test.\n2. Tap 환불 요청 (refund request). Use the same example number and enter TEST-123 as the order ID. Choose a reason and export the file.\n3. Tap 상품 찾기 (product search). Choose a retailer, enter headphones, and tap 검색 결과 열기. The browser opens the retailer's search page.\n4. Open 개인정보 처리 방식 for privacy information.",
+  "supportURL": "https://rnjsxodyd90.github.io/DualCall/",
+  "privacyPolicyURL": "https://rnjsxodyd90.github.io/DualCall/privacy.html"
+}

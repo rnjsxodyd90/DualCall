@@ -1,0 +1,178 @@
+{
+  "identifier": "42FCD9E1-59F5-47BA-9346-17B840218F01",
+  "nonRenewingSubscriptions": [],
+  "products": [
+    {
+      "displayPrice": "2.99",
+      "familyShareable": false,
+      "internalID": "900004",
+      "localizations": [
+        {
+          "description": "5 minutes with no expiry",
+          "displayName": "Extra 5",
+          "locale": "en_US"
+        },
+        {
+          "locale": "nl_NL",
+          "displayName": "Extra 5",
+          "description": "5 extra minuten zonder vervaldatum"
+        },
+        {
+          "description": "만료 없는 추가 시간 5분",
+          "displayName": "Extra 5",
+          "locale": "ko"
+        }
+      ],
+      "productID": "dualcall.extra5",
+      "referenceName": "Extra 5",
+      "type": "Consumable"
+    }
+  ],
+  "settings": {
+    "_failTransactionsEnabled": false,
+    "_locale": "en_US",
+    "_storefront": "NLD",
+    "_storeKitErrors": []
+  },
+  "subscriptionGroups": [
+    {
+      "id": "87654321",
+      "localizations": [],
+      "name": "Pado",
+      "subscriptions": [
+        {
+          "displayPrice": "99.99",
+          "familyShareable": false,
+          "internalID": "900006",
+          "localizations": [
+            {
+              "description": "100 minutes a week",
+              "displayName": "Ultra",
+              "locale": "en_US"
+            },
+            {
+              "locale": "nl_NL",
+              "displayName": "Ultra",
+              "description": "100 minuten per week"
+            },
+            {
+              "description": "매주 100분",
+              "displayName": "Ultra",
+              "locale": "ko"
+            }
+          ],
+          "productID": "dualcall.ultra.monthly",
+          "referenceName": "Ultra",
+          "type": "RecurringSubscription",
+          "adHocOffers": [],
+          "codeOffers": [],
+          "groupNumber": 1,
+          "introductoryOffer": null,
+          "recurringSubscriptionPeriod": "P1M",
+          "subscriptionGroupID": "87654321",
+          "winBackOffers": []
+        },
+        {
+          "displayPrice": "49.99",
+          "familyShareable": false,
+          "internalID": "900005",
+          "localizations": [
+            {
+              "description": "50 minutes a week",
+              "displayName": "Max",
+              "locale": "en_US"
+            },
+            {
+              "locale": "nl_NL",
+              "displayName": "Max",
+              "description": "50 minuten per week"
+            },
+            {
+              "description": "매주 50분",
+              "displayName": "Max",
+              "locale": "ko"
+            }
+          ],
+          "productID": "dualcall.max.monthly",
+          "referenceName": "Max",
+          "type": "RecurringSubscription",
+          "adHocOffers": [],
+          "codeOffers": [],
+          "groupNumber": 2,
+          "introductoryOffer": null,
+          "recurringSubscriptionPeriod": "P1M",
+          "subscriptionGroupID": "87654321",
+          "winBackOffers": []
+        },
+        {
+          "displayPrice": "24.99",
+          "familyShareable": false,
+          "internalID": "900002",
+          "localizations": [
+            {
+              "description": "25 minutes a week",
+              "displayName": "Pro",
+              "locale": "en_US"
+            },
+            {
+              "locale": "nl_NL",
+              "displayName": "Pro",
+              "description": "25 minuten per week"
+            },
+            {
+              "description": "매주 25분",
+              "displayName": "Pro",
+              "locale": "ko"
+            }
+          ],
+          "productID": "dualcall.pro.monthly",
+          "referenceName": "Pro",
+          "type": "RecurringSubscription",
+          "adHocOffers": [],
+          "codeOffers": [],
+          "groupNumber": 3,
+          "introductoryOffer": null,
+          "recurringSubscriptionPeriod": "P1M",
+          "subscriptionGroupID": "87654321",
+          "winBackOffers": []
+        },
+        {
+          "displayPrice": "9.99",
+          "familyShareable": false,
+          "internalID": "900003",
+          "localizations": [
+            {
+              "description": "10 minutes a week",
+              "displayName": "Plus",
+              "locale": "en_US"
+            },
+            {
+              "locale": "nl_NL",
+              "displayName": "Plus",
+              "description": "10 minuten per week"
+            },
+            {
+              "description": "매주 10분",
+              "displayName": "Plus",
+              "locale": "ko"
+            }
+          ],
+          "productID": "dualcall.plus.monthly",
+          "referenceName": "Plus",
+          "type": "RecurringSubscription",
+          "adHocOffers": [],
+          "codeOffers": [],
+          "groupNumber": 4,
+          "introductoryOffer": null,
+          "recurringSubscriptionPeriod": "P1M",
+          "subscriptionGroupID": "87654321",
+          "winBackOffers": []
+        }
+      ]
+    }
+  ],
+  "version": {
+    "major": 4,
+    "minor": 0
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "version":"0.2.0",
+  "build":"3",
+  "supportURL":"https://rnjsxodyd90.github.io/DualCall/",
+  "privacyURL":"https://rnjsxodyd90.github.io/DualCall/privacy.html",
+  "notes":"Pado 0.2.0 (3) starts in English. App language on the home screen also offers Dutch and Korean. No sign-in, purchase, or Pado server is required. This iPhone build prepares files for an optional separate Mac workflow. It does not place calls or process refunds. No live call is needed for review.\n\n1. Choose Book a table. Select Netherlands, enter 0201234567 for format testing only and choose a future date. Enter Test as the name. Tap Save request for Mac to open the system file picker. Do not call the sample number.\n2. Choose Request a refund and enter TEST-123 as the order number. Select a reason and save the request. Delete both test files after review.\n3. Choose Find a product. Enter a search term to open the selected retailer in the system browser.\n4. Open How Pado uses your data. Change App language to Nederlands or 한국어, then back to English.",
+  "en-US":{
+    "name":"Pado: AI Personal Assistant",
+    "subtitle":"Bookings and refund requests",
+    "keywords":"restaurant,reservation,return,shopping,phone,assistant,Netherlands,Korea,Dutch",
+    "description":"Prepare a restaurant booking or a refund enquiry for a business in the Netherlands or South Korea. Pado starts in English. You can switch to Dutch or Korean on the home screen.\n\nFor a booking, select the local date and time in Amsterdam or Seoul, add the number of guests and enter a name. For a refund enquiry, enter an order number and choose a reason. You can also search bol.com or the Apple Store in your browser.\n\nSave the request as a plain-text file and transfer it to a Mac with Pado set up. The separate Mac workflow requires its own setup and service accounts. You approve calls on the Mac. Calls may incur charges. The iPhone app does not place calls, confirm bookings or issue refunds. No account or purchase is required in the iPhone app."
+  },
+  "ko":{
+    "name":"Pado: AI Personal Assistant",
+    "subtitle":"식당 예약과 환불 문의를 위한 전화 요청서",
+    "keywords":"네덜란드,한국,암스테르담,예약,환불,반품,전화,요청서,쇼핑,파도",
+    "description":"파도는 네덜란드와 한국의 식당 예약이나 환불 문의에 필요한 정보를 정리합니다. 앱을 처음 열면 영어로 표시됩니다. 홈 화면의 App language에서 한국어나 네덜란드어로 바꿀 수 있습니다.\n\n예약은 암스테르담 또는 서울 현지 날짜와 시간을 선택하고 인원과 예약자 이름을 입력하세요. 환불 문의는 주문 번호와 사유를 입력하세요. 브라우저에서 bol.com과 Apple Store의 상품도 검색할 수 있습니다.\n\n요청서를 평문 파일로 저장한 뒤 파도를 설정한 Mac으로 옮기세요. Mac에서 발신하려면 별도 설정과 서비스 계정이 필요합니다. 발신은 Mac에서 승인하며 통화료가 발생할 수 있습니다. 이 iPhone 앱은 직접 전화를 걸거나 예약을 확정하거나 환불을 처리하지 않습니다. 앱에서 가입하거나 결제할 필요가 없습니다."
+  },
+  "nl-NL":{
+    "name":"Pado: AI-assistent",
+    "subtitle":"Reserveren en geld terugvragen",
+    "keywords":"restaurant,reservering,retour,terugbetaling,winkelen,bellen,Nederland,Korea,Engels",
+    "description":"Bereid een reservering of een vraag over een terugbetaling voor bij een bedrijf in Nederland of Zuid-Korea. Pado start in het Engels. Kies op het beginscherm bij App language voor Nederlands of Koreaans.\n\nKies voor een reservering de lokale datum en tijd in Amsterdam of Seoul. Vul de naam en het aantal gasten in. Vul voor een terugbetaling het bestelnummer en de reden in. Je kunt ook in je browser producten zoeken bij bol.com en de Apple Store.\n\nBewaar het verzoek als een leesbaar tekstbestand en zet het over naar een Mac waarop Pado is ingesteld. Voor de aparte Mac-software heb je eigen instellingen en accounts bij dienstverleners nodig. Je geeft op de Mac toestemming om te bellen. Er kunnen belkosten zijn. De iPhone-app belt niet zelf, bevestigt geen reserveringen en verwerkt geen terugbetalingen. Je hoeft geen account aan te maken of iets te kopen in de iPhone-app."
+  }
+}

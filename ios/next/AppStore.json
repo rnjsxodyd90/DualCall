@@ -1,0 +1,95 @@
+{
+  "version": "0.3.0",
+  "draftOnly": true,
+  "targetPrimaryLocale": "en-US",
+  "groupID": "22711269",
+  "localizations": {
+    "en-US": {
+      "name": "Pado: AI Personal Assistant",
+      "subtitle": "AI phone calls you approve",
+      "keywords": "phone,booking,restaurant,reservation,refund,opening hours,table,Dutch,Korean,English,questions",
+      "description": "Ask about opening hours, request a table or ask about a refund. Anyone who accepts the terms can create a free account. Sign-up includes no free trial or call minutes.\n\nSave requests for supported destinations in Europe and South Korea. Saving does not dial. Paid calls go only to the European countries shown in the app. You can still save a request for any other supported country, including South Korea, but Pado will not dial it. Before you buy, check in the app which countries you can call. Pado dials ordinary landline and mobile numbers only, never premium, special or emergency numbers. The app shows the same limits again before you dial. Confirm that you have permission to call the number.\n\nChoose English, Dutch or Korean for the app and the AI voice separately. On a call, the AI speaks only one of these three languages, whichever country you call. English is the default. Pado does not translate the other person’s words on screen.\n\nReview the number, cost and external voice processing before you approve each call. For a free-form call, approve the opening line and each reply yourself. Or enable automatic conversation for information only. After you approve the opening, AI can ask up to three main questions and clarify answers. It pauses for decisions.\n\nApprove booking and refund requests separately during the call. The first inquiry can disclose your order number and reason before you approve the refund request. AI transcripts and reports are unverified. Check the outcome with the business. Pado cannot guarantee a booking or refund. Do not use Pado for emergencies, identity checks or payments.\n\nCall minutes require an Apple in-app purchase. Prices in the Dutch App Store: Plus €9.99 per month for 10 minutes a week, Pro €24.99 for 25, Max €49.99 for 50 or Ultra €99.99 for 100. All four plans renew automatically each month. Weekly minutes reset on Mondays at 04:00 Amsterdam time without rollover. You can also buy a 5-minute pack for €2.99 without a subscription. Pack minutes do not expire. Pado uses subscription minutes first. Deleting your account removes unused minutes. Cancel subscriptions separately through Apple.\n\nCalls last up to 5 minutes, subject to your balance. Limits per user are up to 15 minutes and 6 call attempts per day from 00:00 UTC. These limits are the same for every plan. You cannot use the weekly minutes of Pro, Max or Ultra in one day. Service capacity and pending charges may further limit calls. Pado rounds connected time up to whole minutes per call, including hold time and voicemail.\n\nPado stores submitted requests on its server before dialing. Automatic call reports may include answer excerpts and summaries. Twilio and LiveKit carry calls. ElevenLabs generates speech. Pado identifies itself as AI and asks for consent. Deepgram transcribes even the first reply to that question in the cloud. Never enter passwords, verification codes or payment details.",
+      "group": "Pado call plans",
+      "products": {
+        "dualcall.ultra.monthly": [
+          "Pado Ultra",
+          "100 call minutes per week. Renews monthly."
+        ],
+        "dualcall.max.monthly": [
+          "Pado Max",
+          "50 call minutes per week. Renews monthly."
+        ],
+        "dualcall.pro.monthly": [
+          "Pado Pro",
+          "25 call minutes per week. Renews monthly."
+        ],
+        "dualcall.plus.monthly": [
+          "Pado Plus",
+          "10 call minutes per week. Renews monthly."
+        ],
+        "dualcall.extra5": [
+          "5 call minutes",
+          "One-time purchase. Minutes never expire."
+        ]
+      }
+    },
+    "nl-NL": {
+      "name": "Pado: AI-assistent",
+      "subtitle": "AI belt pas na jouw akkoord",
+      "keywords": "telefoon,restaurant,reserveren,terugbetaling,retour,openingstijden,Nederlands,Koreaans,Engels,vragen",
+      "description": "Vraag naar openingstijden, vraag om een tafel of informeer naar een terugbetaling. Iedereen die de voorwaarden accepteert, kan gratis een account aanmaken. Je krijgt geen gratis proefperiode of belminuten.\n\nJe kunt verzoeken opslaan voor ondersteunde bestemmingen in Europa en Zuid-Korea. Als je een verzoek opslaat, belt Pado nog niet. Betaald bellen kan alleen naar de Europese landen die de app toont. Een verzoek voor een ander ondersteund land, zoals Zuid-Korea, kun je wel opslaan, maar Pado belt dat nummer niet. Vóór de aankoop zie je in de app welke landen je kunt bellen. Pado belt alleen gewone vaste en mobiele nummers, nooit betaalnummers, speciale nummers of alarmnummers. Vlak voor het bellen toont de app dezelfde grenzen nog een keer. Bevestig dat je het nummer mag bellen.\n\nKies voor de app en de AI-stem afzonderlijk Engels, Nederlands of Koreaans. Tijdens een gesprek spreekt de AI alleen een van deze drie talen, welk land je ook belt. Engels is de standaard. Pado vertaalt de woorden van je gesprekspartner niet op het scherm.\n\nControleer het nummer, de kosten en de externe spraakverwerking voordat je elke oproep goedkeurt. Bij een vrij gesprek keur je de openingszin en elk antwoord zelf goed. Je kunt ook een automatisch gesprek kiezen om informatie te vragen. Na je goedkeuring van de openingszin kan de AI maximaal drie hoofdvragen stellen en om verduidelijking vragen. Bij beslissingen wacht de AI op jou.\n\nTijdens het gesprek geef je apart toestemming voor een reservering of een verzoek om terugbetaling. De eerste vraag kan al je bestelnummer en de reden vermelden, nog voordat je het verzoek om terugbetaling goedkeurt. De transcripties en gespreksverslagen van de AI zijn niet geverifieerd. Controleer het resultaat bij het bedrijf. Pado garandeert geen reservering of terugbetaling. Gebruik Pado niet voor noodoproepen, identiteitscontroles of betalingen.\n\nVoor belminuten is een aankoop in de app via Apple nodig. Prijzen in de Nederlandse App Store: Plus kost € 9,99 per maand voor 10 minuten per week, Pro € 24,99 voor 25, Max € 49,99 voor 50 en Ultra € 99,99 voor 100. Alle vier abonnementen worden maandelijks automatisch verlengd. Elke maandag om 04:00 uur Nederlandse tijd krijg je nieuwe weekminuten. Ongebruikte weekminuten vervallen. Ook zonder abonnement kun je voor € 2,99 een bundel van 5 minuten kopen. Bundelminuten verlopen niet. Pado gebruikt eerst de abonnementsminuten. Als je je account verwijdert, verlies je de resterende minuten. Zeg je abonnement apart op bij Apple.\n\nEen gesprek duurt maximaal 5 minuten, afhankelijk van je saldo. Daglimieten per gebruiker: maximaal 15 minuten en 6 belpogingen vanaf 00:00 uur UTC. Deze limieten zijn voor elk abonnement gelijk. De weekminuten van Pro, Max of Ultra kun je niet op één dag gebruiken. De beschikbare capaciteit en nog niet verrekende gesprekken kunnen je belmogelijkheden verder beperken. Pado rondt de tijd vanaf de verbinding per gesprek naar boven af op hele minuten. Wachttijd na verbinding en voicemail tellen mee.\n\nPado bewaart ingediende verzoeken op de server voordat je belt. Automatische gespreksverslagen kunnen delen van antwoorden en een samenvatting bevatten. Twilio en LiveKit verzorgen de verbinding. ElevenLabs zet tekst om in spraak. Pado meldt dat er een AI belt en vraagt om toestemming. Deepgram zet ook het eerste antwoord op die vraag in de cloud om in tekst. Vul nooit wachtwoorden, verificatiecodes of betaalgegevens in.",
+      "group": "Pado-belabonnementen",
+      "products": {
+        "dualcall.ultra.monthly": [
+          "Pado Ultra",
+          "100 belminuten per week. Maandabonnement."
+        ],
+        "dualcall.max.monthly": [
+          "Pado Max",
+          "50 belminuten per week. Maandabonnement."
+        ],
+        "dualcall.pro.monthly": [
+          "Pado Pro",
+          "25 belminuten per week. Maandabonnement."
+        ],
+        "dualcall.plus.monthly": [
+          "Pado Plus",
+          "10 belminuten per week. Maandabonnement."
+        ],
+        "dualcall.extra5": [
+          "5 belminuten",
+          "Eenmalige aankoop. Minuten verlopen niet."
+        ]
+      }
+    },
+    "ko": {
+      "name": "파도 Pado: AI 전화 비서",
+      "subtitle": "내가 승인할 때만 거는 AI 전화",
+      "keywords": "전화,식당,예약,환불,반품,문의,질문,영어,네덜란드어,한국어,통화",
+      "description": "영업시간을 묻거나 식당 예약과 환불을 요청하세요. 약관에 동의하면 누구나 무료로 가입할 수 있습니다. 무료 체험이나 무료 통화 시간은 제공하지 않습니다.\n\n유럽 내 지원 지역과 한국 번호로 요청서를 저장할 수 있습니다. 저장만으로는 전화가 걸리지 않습니다. 유료 통화는 앱에 표시된 유럽 국가로만 걸 수 있습니다. 한국을 비롯한 그 밖의 지원 국가는 요청서만 저장할 수 있고, 전화는 걸리지 않습니다. 구입 전에 앱에서 전화할 수 있는 국가를 확인하세요. 일반 유선전화와 휴대전화 번호에만 걸며, 유료 서비스 번호, 특수번호, 긴급전화로는 걸지 않습니다. 전화를 걸기 직전에도 같은 범위를 다시 보여 드립니다. 해당 번호로 전화할 허락을 받았는지 확인하세요.\n\n화면 언어와 AI 통화 언어는 영어, 네덜란드어, 한국어 중에서 각각 선택합니다. 어느 나라에 걸든 AI는 통화에서 이 세 언어로만 말하며, 기본 언어는 영어입니다. 화면에 표시되는 상대방의 말은 번역하지 않습니다.\n\n매번 번호, 비용, 외부 음성 처리를 확인한 뒤 발신을 승인하세요. 자유 통화에서는 첫 문장과 이후 답변을 직접 승인합니다. 정보만 물어볼 때는 자동 대화를 선택할 수 있습니다. 첫 문장을 승인하면 AI가 주요 질문을 최대 3개까지 하고, 필요한 경우 다시 묻습니다. 결정이 필요하면 사용자의 답을 기다립니다.\n\n예약이나 환불 요청은 통화 중에 별도로 승인합니다. 환불 요청을 승인하기 전에도 첫 문의에서 주문 번호와 사유가 전달될 수 있습니다. AI가 인식한 발언과 보고서는 검증된 내용이 아닙니다. 예약이나 환불이 확정됐는지 업체에 직접 확인하세요. 긴급전화, 본인 인증, 결제에는 사용할 수 없습니다.\n\n통화 시간은 Apple 앱 내 구입으로 충전합니다. 네덜란드 App Store 기준 가격은 Plus가 월 €9.99에 매주 10분, Pro가 월 €24.99에 매주 25분, Max가 월 €49.99에 매주 50분, Ultra가 월 €99.99에 매주 100분입니다. 네 구독 모두 매월 자동 갱신됩니다. 매주 월요일 암스테르담 시각 오전 4시에 주간 제공량이 초기화됩니다. 남은 주간 이용 시간은 이월되지 않습니다. 구독 없이도 €2.99에 유효기간이 없는 5분 이용권을 구입할 수 있습니다. 구독 시간을 먼저 사용합니다. 계정을 삭제하면 남은 시간도 사라집니다. 구독은 Apple에서 별도로 해지하세요.\n\n통화는 잔여 시간 내에서 한 번에 최대 5분입니다. 한도는 사용자당 하루 최대 15분, 발신 시도 6회입니다. 하루는 UTC 00:00에 시작합니다. 이 한도는 모든 구독에 똑같이 적용됩니다. Pro, Max, Ultra의 주간 제공량은 하루에 다 쓸 수 없습니다. 전체 서비스 한도나 정산 보류로 발신이 더 제한될 수 있습니다. 연결 후 대기와 음성사서함도 통화 시간에 포함합니다. 통화마다 분 단위로 올려서 차감합니다.\n\n서버에 보낸 요청서는 발신 전부터 저장됩니다. 자동 대화 보고서에는 답변 발췌와 요약이 포함될 수 있습니다. Twilio와 LiveKit이 통화를 연결하고 ElevenLabs가 음성을 합성합니다. 파도는 AI임을 밝히고 상대방에게 동의를 구합니다. Deepgram은 상대방이 동의 여부를 답하는 첫 순간부터 클라우드에서 음성을 글로 바꿉니다. 비밀번호, 인증번호, 결제 정보는 입력하지 마세요.",
+      "group": "파도 통화 요금제",
+      "products": {
+        "dualcall.ultra.monthly": [
+          "파도 Ultra",
+          "매주 통화 100분을 제공합니다. 매월 자동 갱신됩니다."
+        ],
+        "dualcall.max.monthly": [
+          "파도 Max",
+          "매주 통화 50분을 제공합니다. 매월 자동 갱신됩니다."
+        ],
+        "dualcall.pro.monthly": [
+          "파도 Pro",
+          "매주 통화 25분을 제공합니다. 매월 자동 갱신됩니다."
+        ],
+        "dualcall.plus.monthly": [
+          "파도 Plus",
+          "매주 통화 10분을 제공합니다. 매월 자동 갱신됩니다."
+        ],
+        "dualcall.extra5": [
+          "통화 5분 이용권",
+          "한 번 구입한 5분은 유효기간이 없습니다."
+        ]
+      }
+    }
+  }
+}

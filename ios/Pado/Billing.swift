@@ -14,7 +14,9 @@ struct Offer: Identifiable {
     }
     #endif
     static let plans = [Offer(id: "dualcall.plus.monthly", title: "plan.plus", minutes: 10, example: "€9.99"),
-                        Offer(id: "dualcall.pro.monthly", title: "plan.pro", minutes: 25, example: "€19.99"),
+                        Offer(id: "dualcall.pro.monthly", title: "plan.pro", minutes: 25, example: "€24.99"),
+                        Offer(id: "dualcall.max.monthly", title: "plan.max", minutes: 50, example: "€49.99"),
+                        Offer(id: "dualcall.ultra.monthly", title: "plan.ultra", minutes: 100, example: "€99.99"),
                         Offer(id: "dualcall.extra5", title: "plan.extra", minutes: 5, example: "€2.99")]
 }
 
@@ -27,7 +29,7 @@ struct Offer: Identifiable {
     @Published var current: Offer?
     @Published var packs = 0
     var included: Int { current?.minutes ?? 2 }
-    var extra: Int { packs * Offer.plans[2].minutes }
+    var extra: Int { packs * (Offer.plans.first { !$0.monthly }?.minutes ?? 0) }
     var allowed: Bool {
         #if DEBUG && targetEnvironment(simulator)
         true
@@ -136,6 +138,7 @@ struct PlansView: View {
     @Published private var undelivered: [UInt64: UUID] = [:]
     func awaitingDelivery(_ user: UUID) -> Bool { undelivered.values.contains(user) }
     private var environment: AppStore.Environment?
+    private var loadedFor: UUID?
 
     private func matches(_ value: AppStore.Environment, _ account: Account?) -> Bool {
         guard let account, account.billingEnabled else { return false }
@@ -145,22 +148,26 @@ struct PlansView: View {
     func load(_ phone: Phone) async {
         guard let me = phone.account, me.billingEnabled, !busy else { return }
         busy = true; defer { busy = false }
-        products = []; message = ""; environment = nil
+        products = []; message = ""; environment = nil; loadedFor = nil
+        guard me.canBuy else { return }
         do {
             guard case .verified(let app) = try await AppTransaction.shared,
-                  app.environment == .production || app.environment == .sandbox else {
+                  CaptureStore.map(app.environment) == .production || CaptureStore.map(app.environment) == .sandbox else {
                 message = "store.local"; return
             }
             guard phone.account?.userId == me.userId, phone.account?.billingEnabled == true else { return }
-            guard matches(app.environment, phone.account) else {
+            guard matches(CaptureStore.map(app.environment), phone.account) else {
                 message = "store.mismatch"; return
             }
-            environment = app.environment
             let items = try await Product.products(for: Offer.plans.map(\.id))
-            guard phone.account?.userId == me.userId, phone.account?.billingEnabled == true else { return }
+            guard !Task.isCancelled, phone.account?.userId == me.userId, phone.account?.canBuy == true,
+                  matches(CaptureStore.map(app.environment), phone.account) else { return }
+            environment = CaptureStore.map(app.environment); loadedFor = me.userId
             products = items.filter { product in
                 guard let offer = Offer.plans.first(where: { $0.id == product.id }) else { return false }
-                return product.type == (offer.monthly ? .autoRenewable : .consumable)
+                if !offer.monthly { return product.type == .consumable }
+                guard product.type == .autoRenewable, let period = product.subscription?.subscriptionPeriod else { return false }
+                return period.unit == .month && period.value == 1
             }
             if products.isEmpty { message = "store.productsError" }
         } catch { message = "store.connection" }
@@ -178,7 +185,7 @@ struct PlansView: View {
         defer { processing.remove(tx.id) }
         undelivered[tx.id] = user
         do {
-            try await phone.redeem(result.jwsRepresentation, user: user)
+            try await phone.redeem(result.jwsRepresentation, user: user, sandbox: tx.environment == .sandbox)
             await tx.finish()
             undelivered.removeValue(forKey: tx.id)
             if phone.account?.userId == user, !awaitingDelivery(user) { message = "store.verified" }
@@ -200,18 +207,24 @@ struct PlansView: View {
             await deliver(entry, to: phone, user: user)
         }
     }
-    func buy(_ product: Product, phone: Phone) async {
-        guard let me = phone.account, me.billingEnabled, !busy, !awaitingDelivery(me.userId), let environment, matches(environment, me),
+    func buy(_ product: Product, for me: Account, phone: Phone) async {
+        guard phone.account?.userId == me.userId, me.canBuy, loadedFor == me.userId, !busy, !phone.busy,
+              !awaitingDelivery(me.userId), let environment, matches(environment, me),
               products.contains(where: { $0.id == product.id }) else { return }
         busy = true; defer { busy = false }; message = ""
         do {
+            // The account or approved recipients may have changed since the user saw this offer.
+            guard (try? await phone.refreshBalance()) == true, !Task.isCancelled,
+                  let current = phone.account, current.userId == me.userId,
+                  current.canBuy, matches(environment, current), current.commerce == me.commerce,
+                  !awaitingDelivery(me.userId), !phone.busy else { message = "store.recheck"; return }
             switch try await product.purchase(options: [.appAccountToken(me.userId)]) {
             case .success(let result):
                 guard case .verified(let tx) = result, tx.productID == product.id,
                       tx.appAccountToken == me.userId, tx.environment == environment else {
                     message = "store.unverified"; return
                 }
-                await deliver(result, to: phone, user: me.userId)
+                if !(await deliver(result, to: phone, user: me.userId)), message.isEmpty { message = "store.unverified" }
             case .userCancelled: message = "purchase.cancelled"
             case .pending: message = "purchase.pending"
             @unknown default: message = "purchase.unknown"
@@ -219,21 +232,20 @@ struct PlansView: View {
         } catch { message = "store.unknown" }
     }
     func restore(_ phone: Phone) async {
-        guard let me = phone.account, me.billingEnabled, !busy, let environment else { return }
+        guard let me = phone.account, me.billingEnabled, !busy else { return }
         busy = true; defer { busy = false }; message = ""
         do {
             try await AppStore.sync()
             await unfinished(phone, user: me.userId)
             for await entry in StoreKit.Transaction.currentEntitlements {
-                guard case .verified(let tx) = entry, tx.environment == environment,
-                      tx.productType == .autoRenewable else { continue }
+                guard case .verified(let tx) = entry else { message = "store.unverified"; continue }
+                guard matches(tx.environment, phone.account), tx.productType == .autoRenewable else { continue }
                 await deliver(entry, to: phone, user: me.userId)
             }
             if message.isEmpty && !awaitingDelivery(me.userId) { message = "store.nothing" }
             await phone.resume()
         } catch { message = "store.restoreError" }
     }
-    var canRestore: Bool { environment != nil && !busy }
 }
 
 struct StoreSection: View {
@@ -242,30 +254,66 @@ struct StoreSection: View {
     @EnvironmentObject private var store: Store
     var body: some View {
         let ui = phone.language
-        Section(ui.text("store.buy")) {
+        Section(ui.text(me.billingEnvironment == "Sandbox" ? "store.sandbox" : "store.title")) {
+            if me.billingEnvironment == "Sandbox" { Text(ui.text("store.sandboxNotice")).font(.subheadline) }
+            if let balance = me.testBalance {
+                LabeledContent(ui.text("balance.included"), value: ui.text("minutes", balance.includedMinutes))
+                LabeledContent(ui.text("balance.extra"), value: ui.text("minutes", balance.packMinutes))
+            }
             if store.awaitingDelivery(me.userId) {
                 Text(ui.text("store.unfinished"))
             }
-            ForEach(Offer.plans) { offer in
-                if let product = store.products.first(where: { $0.id == offer.id }) {
-                    Button { Task { await store.buy(product, phone: phone) } } label: {
-                        VStack(alignment: .leading, spacing: 5) {
-                            LabeledContent(ui.text(offer.title), value: product.displayPrice + (offer.monthly ? ui.text("price.month") : ui.text("price.once")))
-                            Text(offer.monthly ? ui.text("plan.week", offer.minutes) : ui.text("plan.once", offer.minutes))
-                                .font(.subheadline).foregroundStyle(.secondary)
-                        }.padding(.vertical, 4)
-                    }.disabled(store.awaitingDelivery(me.userId))
+            if me.canBuy {
+                Text(ui.text("store.offers")).font(.subheadline)
+                if let limits = me.commerce {
+                    Text(ui.text("store.meter")).font(.footnote)
+                    if limits.validLimits {
+                        Text(ui.text("store.daily", limits.maxCallMinutes, limits.dailyMinutes, limits.dailyCalls)).font(.footnote).monospacedDigit()
+                    }
                 }
+                ForEach(Offer.plans) { offer in
+                    if let product = store.products.first(where: { $0.id == offer.id }) {
+                        Button { Task { await store.buy(product, for: me, phone: phone) } } label: {
+                            VStack(alignment: .leading, spacing: 5) {
+                                LabeledContent(ui.text(offer.monthly ? "store.subscribe" : "store.buy", ui.text(offer.title)),
+                                               value: product.displayPrice + (offer.monthly ? ui.text("price.month") : ui.text("price.once")))
+                                    .font(.headline).monospacedDigit()
+                                Text(offer.monthly ? ui.text("plan.week", offer.minutes) : ui.text("plan.once"))
+                                    .font(.subheadline).foregroundStyle(.secondary)
+                            }.padding(.vertical, 4)
+                        }.disabled(store.awaitingDelivery(me.userId))
+                    }
+                }
+                Text(ui.text("store.reset")).font(.footnote)
+                Text(ui.text("store.renewal")).font(.footnote)
+            } else {
+                Text(ui.text("store.paused")).font(.subheadline)
             }
-            Text(ui.text("store.reset")).font(.footnote)
             if store.busy { ProgressView(ui.text("store.checking")) }
             if !store.message.isEmpty { Text(ui.text(store.message)).font(.subheadline) }
-            if store.products.isEmpty && !store.busy { Button(ui.text("store.reload")) { Task { await store.load(phone) } } }
-            Button(ui.text("store.restore")) { Task { await store.restore(phone) } }.disabled(!store.canRestore)
+            if me.canBuy && store.products.isEmpty && !store.busy { Button(ui.text("store.reload")) { Task { await store.load(phone) } } }
+            Button(ui.text("store.restore")) { Task { await store.restore(phone) } }
             Text(ui.text("store.restoreInfo")).font(.footnote)
-            Link(ui.text("store.manage"), destination: URL(string: "https://apps.apple.com/account/subscriptions")!)
-            Link(ui.text("terms"), destination: URL(string: "https://www.apple.com/legal/internet-services/itunes/dev/stdeula/")!)
-            NavigationLink(ui.text("privacy")) { PrivacyView() }
-        }.disabled(store.busy).task(id: me.userId) { await store.load(phone) }
+            if me.testBalance == nil {
+                Link(ui.text("store.manage"), destination: URL(string: "https://apps.apple.com/account/subscriptions")!)
+            }
+            LegalLinks()
+        }.disabled(store.busy).task(id: me.canBuy ? me.userId : nil) { await store.load(phone) }
+    }
+}
+
+
+// CAPTURE BRANCH ONLY. Not in the App Store build.
+// StoreKit Testing reports the environment `.xcode`. In a simulator, treat it as Sandbox or Production so the real store section can render with local products.
+enum CaptureStore {
+    #if targetEnvironment(simulator)
+    static var stand: AppStore.Environment = .sandbox
+    #endif
+    static func map(_ value: AppStore.Environment) -> AppStore.Environment {
+        #if targetEnvironment(simulator)
+        return value == .xcode ? stand : value
+        #else
+        return value
+        #endif
     }
 }
